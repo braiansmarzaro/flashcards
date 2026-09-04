@@ -1,0 +1,23 @@
+.github/skills/speckit*
+
+# Local SQLite study data and test artifacts
+frontend/data/*.sqlite*
+frontend/data/*.db*
+frontend/data/*.backup*
+frontend/.tmp/
+frontend/test-results/
+
+# Node.js and local environment artifacts
+node_modules/
+.next/
+dist/
+build/
+coverage/
+*.log
+.env*
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+.vscode/
+.idea/
