@@ -13,7 +13,7 @@ describe("adaptive spaced repetition", () => {
     expect(good.repeatInSession).toBe(false);
     expect(good.mastery).toBe("learning");
 
-    const secondGood = algorithm.review(good, "good", new Date(good.dueAt));
+    const secondGood = algorithm.review(good, "good", new Date(good.dueAt!));
     expect(secondGood.dueAt).toBe("2026-09-11T10:00:00.000Z");
 
     const easy = algorithm.review(initial, "easy", now);

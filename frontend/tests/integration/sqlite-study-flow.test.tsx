@@ -36,7 +36,7 @@ describe("SQLite collection flow", () => {
     expect.hasAssertions();
     const card = makeCard();
     const session = makeSession();
-    const state = { cards: [card], progress: [], activeSession: { ...session, currentCard: card, previews: [], undo: null }, latestCompletedSummary: null, serverNow: "2026-09-03T10:00:00.000Z", legacyImportEligible: false };
+    const state = { cards: [card], progress: [], dueCardCount: 1, activeSession: { ...session, currentCard: card, previews: [], undo: null }, latestCompletedSummary: null, serverNow: "2026-09-03T10:00:00.000Z", legacyImportEligible: false };
     mockedLoadStudyState.mockResolvedValueOnce(state);
     let resolveRating!: (value: Awaited<ReturnType<typeof rateRemoteCard>>) => void;
     mockedRateRemoteCard.mockReturnValueOnce(new Promise((resolve) => { resolveRating = resolve; }));

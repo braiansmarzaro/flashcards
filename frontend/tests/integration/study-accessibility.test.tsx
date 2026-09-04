@@ -23,6 +23,7 @@ describe("accessible study behavior", () => {
     mockedLoadStudyState.mockResolvedValue({
       cards: [card],
       progress: [],
+      dueCardCount: 1,
       activeSession: { ...session, currentCard: card, previews: [], undo: null },
       latestCompletedSummary: null,
       serverNow: "2026-09-03T10:00:00.000Z",

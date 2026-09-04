@@ -22,6 +22,7 @@ describe("study undo orchestration", () => {
     const state = {
       cards: [card],
       progress: [],
+      dueCardCount: 1,
       activeSession: { ...active, currentCard: card, previews: [], undo: null },
       latestCompletedSummary: null,
       serverNow: "2026-09-03T10:00:00.000Z",
@@ -29,7 +30,7 @@ describe("study undo orchestration", () => {
     };
     mockedLoadStudyState.mockResolvedValue(state);
     mockedRateRemoteCard.mockResolvedValue({
-      state: { ...state, activeSession: null, latestCompletedSummary: { sessionId: active.id, startedAt: active.startedAt, completedAt: state.serverNow, startingCardCount: 1, counts: { hard: 0, good: 0, easy: 1, mastered: 1 } } },
+      state: { ...state, dueCardCount: 0, activeSession: null, latestCompletedSummary: { sessionId: active.id, startedAt: active.startedAt, completedAt: state.serverNow, startingCardCount: 1, counts: { hard: 0, good: 0, easy: 1, mastered: 1 } } },
       session: { ...state.activeSession, status: "completed", completedAt: state.serverNow, queue: [], currentCard: null, counts: { hard: 0, good: 0, easy: 1, mastered: 1 } },
       ratingEventId: "00000000-0000-4000-8000-000000000020",
       undoExpiresAt: new Date(Date.now() + 5_000).toISOString(),

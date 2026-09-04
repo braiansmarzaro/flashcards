@@ -20,6 +20,7 @@ describe("first-use collection", () => {
     mockedLoadStudyState.mockResolvedValue({
       cards: FRENCH_DATASET.cards,
       progress: [],
+      dueCardCount: FRENCH_DATASET.cards.length,
       activeSession: null,
       latestCompletedSummary: null,
       serverNow: "2026-09-03T10:00:00.000Z",
