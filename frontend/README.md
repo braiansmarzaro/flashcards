@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# FluxFlash
 
-## Getting Started
+FluxFlash is a local-first French study app. Its bundled `2026.09.1` release contains 60 French-only cards balanced across CEFR A1-C2: eight word explanations and two reviewed phrase corrections per level.
 
-First, run the development server:
+## Local Setup
 
-```bash
+Requires Node.js 20 or newer and npm.
+
+```powershell
+npm install
+npx playwright install chromium
+$env:FLUXFLASH_DB_PATH = Join-Path $PWD "data/study.sqlite"
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000`. The Next.js Node runtime stores cards, progress, sessions, and review
+history in the configured local SQLite file. The path must be on a writable local filesystem; network
+shares are unsupported. No account or separate backend is required.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Validation
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```powershell
+npm run lint
+npm run typecheck
+npm run test:dataset
+npm run test
+npm run test:e2e
+npm run build
+```
 
-## Learn More
+`npm run test:dataset` checks card totals, CEFR balance, stable IDs, correction review, source resolution, HTTPS links, and license metadata. The complete manual and automated scenarios are in `../specs/002-deep-focus-study/quickstart.md`.
 
-To learn more about Next.js, take a look at the following resources:
+## Offline Data
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The bundled cards and attribution manifest are static application data. First use applies versioned,
+checksum-verified migrations and seeds one pristine copy; ordinary loads never merge bundled content.
+Existing version-2 browser data is copied into an eligible pristine database and removed from browser
+storage only after IDs and counts verify.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+SQLite uses foreign keys, a bounded busy timeout, and WAL when the bundled engine includes the required
+WAL safety fix. A confirmed fresh start first creates an integrity-checked
+`*.backup.sqlite` beside the configured database; backup failure cancels reset. Database open,
+migration, checksum, integrity, lock, and write failures are surfaced without automatic replacement.
 
-## Deploy on Vercel
+The in-app **Sources & Licenses** route remains available offline. It records the pinned Wiktionary/Kaikki snapshot date, creator credit, source and CC BY-SA 4.0 links, and how the material was modified. External links naturally require connectivity when followed.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Definitions are adapted French Wiktionary content distributed under CC BY-SA 4.0. Correction exercises and explanations were written and reviewed for FluxFlash.

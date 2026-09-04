@@ -1,192 +1,93 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
 import { AnimatePresence } from "framer-motion";
-import Flashcard from "../components/Flashcard";
-import ControlDock from "../components/ControlDock";
-import ProgressGlow from "../components/ProgressGlow";
-import SessionComplete from "../components/SessionComplete";
-import { Flashcard as FlashcardType, SwipeRating, StudySession } from "../lib/types";
-import { loadCards, saveCards } from "../lib/storage";
 import { ArrowLeft, Undo2 } from "lucide-react";
 import Link from "next/link";
+import ControlDock from "../components/ControlDock";
+import Flashcard from "../components/Flashcard";
+import ProgressGlow from "../components/ProgressGlow";
+import SessionComplete from "../components/SessionComplete";
+import { getProgress } from "../lib/domain/study-session";
+import { useStudySession } from "./useStudySession";
 
 export default function StudyPage() {
-  const [queue, setQueue] = useState<FlashcardType[]>([]);
-  const [session, setSession] = useState<StudySession>({
-    totalCards: 0,
-    completed: 0,
-    mastered: 0,
-    hard: 0,
-    good: 0,
-  });
-  const [lastAction, setLastAction] = useState<{
-    card: FlashcardType;
-    rating: SwipeRating;
-    timestamp: number;
-  } | null>(null);
-  const [initialized, setInitialized] = useState(false);
+  const { view, flip, rate, undo } = useStudySession();
 
-  useEffect(() => {
-    const cards = loadCards().filter((c) => !c.mastered);
-    // Shuffle
-    const shuffled = [...cards].sort(() => Math.random() - 0.5);
-    setQueue(shuffled);
-    setSession((s) => ({ ...s, totalCards: shuffled.length }));
-    setInitialized(true);
-  }, []);
-
-  const handleRate = useCallback(
-    (rating: SwipeRating) => {
-      if (queue.length === 0) return;
-
-      const [current, ...rest] = queue;
-      setLastAction({ card: current, rating, timestamp: Date.now() });
-
-      setSession((s) => ({
-        ...s,
-        completed: s.completed + 1,
-        mastered: rating === "easy" ? s.mastered + 1 : s.mastered,
-        hard: rating === "hard" ? s.hard + 1 : s.hard,
-        good: rating === "good" ? s.good + 1 : s.good,
-      }));
-
-      if (rating === "hard") {
-        // Put at end of queue
-        setQueue([...rest, current]);
-      } else if (rating === "easy") {
-        // Mark as mastered
-        const allCards = loadCards();
-        const updated = allCards.map((c) =>
-          c.id === current.id ? { ...c, mastered: true } : c
-        );
-        saveCards(updated);
-        setQueue(rest);
-      } else {
-        setQueue(rest);
-      }
-    },
-    [queue]
-  );
-
-  const handleUndo = useCallback(() => {
-    if (!lastAction || Date.now() - lastAction.timestamp > 5000) return;
-    const { card, rating } = lastAction;
-
-    setSession((s) => ({
-      ...s,
-      completed: s.completed - 1,
-      mastered: rating === "easy" ? s.mastered - 1 : s.mastered,
-      hard: rating === "hard" ? s.hard - 1 : s.hard,
-      good: rating === "good" ? s.good - 1 : s.good,
-    }));
-
-    if (rating === "hard") {
-      // Remove from end, put back at front
-      setQueue((q) => [card, ...q.slice(0, -1)]);
-    } else if (rating === "easy") {
-      // Unmark mastered
-      const allCards = loadCards();
-      const updated = allCards.map((c) =>
-        c.id === card.id ? { ...c, mastered: false } : c
-      );
-      saveCards(updated);
-      setQueue((q) => [card, ...q]);
-    } else {
-      setQueue((q) => [card, ...q]);
-    }
-
-    setLastAction(null);
-  }, [lastAction]);
-
-  // Keyboard shortcuts
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === "1") handleRate("hard");
-      else if (e.key === "2") handleRate("good");
-      else if (e.key === "3") handleRate("easy");
-      else if (e.key === "z" && (e.ctrlKey || e.metaKey)) handleUndo();
-    };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, [handleRate, handleUndo]);
-
-  if (!initialized) {
+  if (view.status === "loading") {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-charcoal-900">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-emerald border-t-transparent" />
-      </div>
+      <main className="flex min-h-dvh items-center justify-center bg-charcoal-900" aria-busy="true">
+        <p className="text-sm text-white/50">Preparing your study session...</p>
+      </main>
     );
   }
 
-  // Session complete
-  if (queue.length === 0 && session.completed > 0) {
-    return <SessionComplete session={session} />;
+  if (view.status === "recovery") {
+    return (
+      <main className="flex min-h-dvh flex-col items-center justify-center gap-5 bg-charcoal-900 px-6 text-center">
+        <h1 className="text-xl font-semibold">Session unavailable</h1>
+        <p className="max-w-sm text-sm text-white/60">Your previous cards and session could not be restored.</p>
+        <Link href="/" className="rounded-xl border border-emerald/40 px-5 py-2.5 text-emerald">Return to collection</Link>
+      </main>
+    );
   }
 
-  // Empty deck
-  if (queue.length === 0) {
+  if (view.status === "empty") {
     return (
-      <div className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-charcoal-900 px-6">
-        <p className="text-lg text-white/50">No cards to study</p>
-        <Link
-          href="/"
-          className="rounded-2xl border border-emerald/30 bg-emerald/10 px-6 py-3 text-sm font-medium text-emerald transition-colors hover:bg-emerald/20"
-        >
-          Add Cards
+      <main className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-charcoal-900 px-6">
+        <h1 className="text-xl font-semibold text-white">No cards to study</h1>
+        <Link href="/" className="rounded-xl border border-emerald/30 bg-emerald/10 px-6 py-3 text-sm font-medium text-emerald">
+          Add cards
         </Link>
-      </div>
+      </main>
     );
   }
 
-  const showUndo = lastAction && Date.now() - lastAction.timestamp < 5000;
+  if (view.status === "complete") return <SessionComplete summary={view.summary} onUndo={undo} canUndo={view.session.undo !== null} />;
+
+  const { session, document } = view;
+  const stack = session.queue
+    .slice(0, 3)
+    .map((id) => document.cards.find((card) => card.id === id))
+    .filter((card) => card !== undefined);
+  const removed = Math.round(getProgress(session) * session.startingCardIds.length);
+
+  if (stack.length === 0) {
+    return <main className="flex min-h-dvh items-center justify-center">Current card unavailable.</main>;
+  }
 
   return (
-    <div className="flex min-h-dvh flex-col bg-charcoal-900">
-      <ProgressGlow current={session.completed} total={session.totalCards} />
-
-      {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3">
-        <Link href="/" className="rounded-xl p-2 text-white/40 transition-colors hover:text-white/70">
+    <main className="flex min-h-dvh flex-col bg-charcoal-900">
+      <ProgressGlow current={removed} total={session.startingCardIds.length} />
+      <header className="flex items-center justify-between px-4 py-3">
+        <Link href="/" aria-label="Leave study" className="rounded-xl p-2 text-white/50 focus-visible:outline-2 focus-visible:outline-emerald">
           <ArrowLeft size={20} />
         </Link>
-        <span className="text-sm font-medium text-white/30">
-          {queue.length} remaining
-        </span>
-        {showUndo ? (
-          <button
-            onClick={handleUndo}
-            className="flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs text-amber/70 transition-colors hover:text-amber"
-          >
-            <Undo2 size={14} />
-            Undo
-          </button>
-        ) : (
-          <div className="w-16" />
-        )}
-      </div>
-
-      {/* Card Stack */}
-      <div className="relative flex flex-1 items-center justify-center overflow-hidden">
+        <span className="text-sm font-medium text-white/40">{session.queue.length} remaining</span>
+        {session.undo ? (
+          <button type="button" onClick={undo} aria-keyshortcuts="Control+Z Meta+Z" className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-amber"><Undo2 size={14} />Undo</button>
+        ) : <span className="w-9 text-right text-xs text-white/40">{removed}/{session.startingCardIds.length}</span>}
+      </header>
+      {view.temporary && <p role="status" className="px-4 text-center text-xs text-amber">Changes are temporary on this device.</p>}
+      <p role="status" aria-live="polite" className="sr-only">
+        {session.counts.hard + session.counts.good + session.counts.easy} ratings completed. {session.queue.length} cards remaining.
+      </p>
+      <section className="relative flex flex-1 items-center justify-center overflow-hidden" aria-label="Study cards">
         <AnimatePresence mode="popLayout">
-          {queue.slice(0, 3).map((card, i) => (
+          {stack.map((card, index) => (
             <Flashcard
               key={card.id}
               card={card}
-              onRate={handleRate}
-              isTop={i === 0}
-              stackIndex={i}
+              side={index === 0 ? session.currentSide : "front"}
+              onFlip={flip}
+              onRate={rate}
+              isTop={index === 0}
+              stackIndex={index}
+              disabled={false}
             />
           ))}
         </AnimatePresence>
-      </div>
-
-      {/* Control Dock */}
-      <ControlDock
-        onRate={handleRate}
-        onFlip={() => {}}
-        disabled={queue.length === 0}
-      />
-    </div>
+      </section>
+      <ControlDock onRate={rate} onFlip={flip} disabled={false} />
+    </main>
   );
 }

@@ -34,6 +34,30 @@ body {
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior: none;
+  overflow-x: hidden;
+}
+
+:focus-visible {
+  outline: 2px solid var(--emerald);
+  outline-offset: 3px;
+}
+
+.study-content,
+.study-content p,
+.study-content code {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.study-content {
+  max-height: 100%;
+  overflow-y: auto;
+}
+
+.study-content pre {
+  max-width: 100%;
+  overflow-x: auto;
+  text-align: left;
 }
 
 /* Scrollbar styling */
@@ -57,4 +81,20 @@ body {
 }
 .rotate-y-180 {
   transform: rotateY(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (max-width: 360px) {
+  body { min-width: 0; }
+  button { min-width: 0; }
 }
