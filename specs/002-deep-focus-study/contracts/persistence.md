@@ -130,8 +130,8 @@ In addition to field validation from the data model:
 - Counts equal non-reversed events.
 - Completed sessions have empty queues and completion timestamps.
 - Active sessions have non-empty queues and no completion timestamp.
-- Serialized content is rejected above an implementation-defined safety ceiling before parsing deeply;
-  the ceiling MUST support 500 cards at the maximum documented card length.
+- Resource protections MUST be based on payload bytes and operational limits rather than a fixed card
+  count, so collection growth does not invalidate otherwise valid persisted data.
 
 ## Security and Privacy
 

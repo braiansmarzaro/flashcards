@@ -43,7 +43,7 @@ to front and back by pure rendering helpers; study-session transitions depend on
 
 ### Validation
 
-- A collection contains at most 500 cards.
+- A collection has no application-defined card-count ceiling; storage and performance protections must scale independently of cardinality.
 - Empty and whitespace-only content values are rejected and identify the invalid field.
 - Unicode French letters and diacritics are preserved exactly through save, reload, and rendering.
 - The application does not infer or validate language from card text.
@@ -202,7 +202,7 @@ The single logical retained-data unit.
 | --- | --- | ---: | --- |
 | `schemaVersion` | literal `2` | Yes | Current persisted schema |
 | `seededDatasetVersion` | string or null | Yes | Current pristine seed version, or null after version-1 migration |
-| `cards` | Card array | Yes | Unique IDs; maximum 500 |
+| `cards` | Card array | Yes | Unique IDs; no fixed cardinality limit |
 | `activeSession` | persisted active session or null | Yes | Stores committed queue, events, and counts; omits transient undo and transition lock |
 | `sessionHistory` | Session Summary array | Yes | Completion order; session IDs unique |
 
@@ -210,7 +210,7 @@ The single logical retained-data unit.
 
 ```text
 Persisted Study Document
-├── contains 0..500 Cards
+├── contains 0..n Cards
 ├── contains 0..1 active Study Session
 └── contains 0..n Session Summaries
 
@@ -219,7 +219,7 @@ Bundled Dataset 1 ── contains 1..n Source Attributions
 Bundled Card n ── references 1..n Source Attributions
 
 Study Session 1 ── contains 0..n Rating Events
-Study Session n ── references 1..500 Cards by stable ID
+Study Session n ── references 1..n Cards by stable ID
 Undo Opportunity 1 ── reverses 1 latest Rating Event
 Session Summary 1 ── projects 1 completed Study Session
 ```

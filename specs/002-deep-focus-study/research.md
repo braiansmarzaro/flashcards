@@ -121,12 +121,12 @@ unavailable. This directly satisfies keyboard parity and WCAG-oriented constitut
 ## 8. Performance and Collection Scale
 
 **Decision**: Load and validate the collection once at route initialization, update only the active
-session document on a rating, and render only the current card plus two upcoming cards. Define the POC
-operating envelope as up to 500 cards with card sides capped at 20,000 characters.
+session document on a rating, and render only the current card plus two upcoming cards. Do not impose a
+card-count ceiling; retain 500 cards as a performance benchmark and cap card sides at 20,000 characters.
 
-**Rationale**: The limits comfortably cover personal study use while bounding validation, serialization,
-and layout testing. Rendering three cards preserves the required stack without scaling DOM work with
-collection size.
+**Rationale**: A benchmark provides a stable performance target without making valid collections fail as
+the bundled dataset grows. Rendering three study cards preserves the required stack without scaling that
+DOM work with collection size.
 
 **Alternatives considered**:
 

@@ -248,3 +248,10 @@ Task T037: Migration and recovery browser journeys in frontend/e2e/sqlite-migrat
 - Story labels provide traceability to the specification; Setup, Foundational, and Polish tasks have none.
 - No task adds due dates, intervals, ease factors, stability, difficulty, or a scheduling algorithm.
 - Do not commit or create a branch as part of task execution unless explicitly requested.
+
+## Phase 7: Convergence
+
+- [X] T051 CRITICAL Remove premature spaced-repetition abstractions, schema fields, and persisted algorithm state from `frontend/app/lib/domain/spaced-repetition.ts`, `frontend/app/lib/server/migrations/003-spaced-repetition.sql`, and `frontend/app/lib/server/study-repository-sqlite.ts` per Constitution IV (contradicts)
+- [X] T052 Restore all-card session selection and unchanged Hard/Good/Easy/undo behavior without due filtering or future interval calculation, replacing scheduling assertions with non-scheduling regression coverage in `frontend/tests/integration/sqlite-study-repository.test.ts` and `frontend/tests/unit/spaced-repetition.test.ts` per FR-019 (contradicts)
+- [X] T053 Preserve learner-removed bundled content across ordinary startup and dataset synchronization, with restart regression coverage in `frontend/app/lib/server/study-repository-sqlite.ts` and `frontend/tests/integration/sqlite-study-repository.test.ts` per spec: bundled-update edge case (contradicts)
+- [X] T054 Re-run the full quality gates after convergence remediation and record accurate implementation scope and test totals in `specs/003-local-sqlite-study/validation.md` per plan: quality gates (partial)

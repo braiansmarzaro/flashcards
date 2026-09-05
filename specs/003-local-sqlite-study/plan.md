@@ -39,8 +39,9 @@ actions at 500 cards and 10,000 rating events
 idempotent command IDs; five-second undo; no data loss during import; WCAG 2.2 AA; no scheduling
 algorithm, cloud sync, account system, or runtime content fetching
 
-**Scale/Scope**: One installation, one collection, up to 500 cards, one active session, and at least
-10,000 retained events; baseline routes remain unchanged and gain one same-origin study API
+**Scale/Scope**: One installation, one growing collection with no fixed card-count ceiling, one active
+session, and at least 10,000 retained events; 500 cards remains the baseline performance benchmark and
+baseline routes remain unchanged with one same-origin study API
 
 ## Constitution Check
 
