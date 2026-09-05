@@ -19,7 +19,9 @@ describe("SQLite migrations", () => {
     database = openStudyDatabase({ path: temporary.path });
 
     expect(database.connection.pragma("foreign_keys", { simple: true })).toBe(1);
-    expect(database.connection.prepare("SELECT COUNT(*) AS count FROM schema_migrations").get()).toEqual({ count: 3 });
+    expect(database.connection.prepare("SELECT COUNT(*) AS count FROM schema_migrations").get()).toEqual({ count: 4 });
+    expect(database.connection.prepare("PRAGMA table_info(card_progress)").all())
+      .toEqual(expect.arrayContaining([expect.objectContaining({ name: "due_at" })]));
     expect(database.connection.pragma("integrity_check", { simple: true })).toBe("ok");
     expect(database.connection.pragma("foreign_key_check")).toEqual([]);
   });
@@ -29,7 +31,7 @@ describe("SQLite migrations", () => {
     temporary = createTemporarySqliteDatabase();
     for (let index = 0; index < 50; index += 1) {
       database = openStudyDatabase({ path: temporary.path });
-      expect(database.connection.prepare("SELECT COUNT(*) AS count FROM schema_migrations").get()).toEqual({ count: 3 });
+      expect(database.connection.prepare("SELECT COUNT(*) AS count FROM schema_migrations").get()).toEqual({ count: 4 });
       database.close();
       database = undefined;
     }

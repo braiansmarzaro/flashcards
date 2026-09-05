@@ -53,4 +53,23 @@ describe("study controls", () => {
     expect(screen.getByText(card.explanation)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Show incorrect French phrase" })).toBeInTheDocument();
   });
+
+  test("labels a fill-in-the-blank card as phrase completion", () => {
+    expect.assertions(4);
+    const correction = makeCorrectionCard();
+    const card = {
+      ...correction,
+      incorrectPhrase: "Bien que cette mesure _____ coûteuse, elle demeure nécessaire.",
+      correctedPhrase: "Bien que cette mesure soit coûteuse, elle demeure nécessaire.",
+    };
+    const { rerender } = render(
+      <Flashcard card={card} side="front" onFlip={vi.fn()} onRate={vi.fn()} isTop stackIndex={0} disabled={false} />,
+    );
+
+    expect(screen.getByText("Phrase à compléter")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reveal completed French phrase" })).toBeInTheDocument();
+    rerender(<Flashcard card={card} side="back" onFlip={vi.fn()} onRate={vi.fn()} isTop stackIndex={0} disabled={false} />);
+    expect(screen.getByText("Réponse et explication")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Show incomplete French phrase" })).toBeInTheDocument();
+  });
 });

@@ -1,19 +1,13 @@
 import { act, render, renderHook, screen, waitFor } from "@testing-library/react";
-import { describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 import Home from "@/app/page";
+import StudyPage from "@/app/study/page";
 import { useStudySession } from "@/app/study/useStudySession";
-import { loadStudyState, rateRemoteCard } from "@/app/lib/persistence/study-api-client";
-import { makeCard, makeSession } from "../fixtures/study";
+import { loadStudyState, rateRemoteCard, startRemoteSession } from "@/app/lib/persistence/study-api-client";
+import { makeCard, makeSession, makeStudyState } from "../fixtures/study";
 
 vi.mock("@/app/lib/persistence/study-api-client", () => ({
-  loadStudyState: vi.fn().mockResolvedValue({
-    cards: [],
-    progress: [],
-    activeSession: null,
-    latestCompletedSummary: null,
-    serverNow: "2026-09-03T10:00:00.000Z",
-    legacyImportEligible: false,
-  }),
+  loadStudyState: vi.fn(),
   startRemoteSession: vi.fn(),
   rateRemoteCard: vi.fn(),
   undoRemoteRating: vi.fn(),
@@ -23,8 +17,14 @@ vi.mock("@/app/lib/persistence/study-api-client", () => ({
 
 const mockedLoadStudyState = vi.mocked(loadStudyState);
 const mockedRateRemoteCard = vi.mocked(rateRemoteCard);
+const mockedStartRemoteSession = vi.mocked(startRemoteSession);
 
 describe("SQLite collection flow", () => {
+  beforeEach(() => {
+    mockedLoadStudyState.mockReset();
+    mockedLoadStudyState.mockResolvedValue(makeStudyState());
+  });
+
   test("loads collection state asynchronously", async () => {
     expect.hasAssertions();
     render(<Home />);
@@ -32,11 +32,40 @@ describe("SQLite collection flow", () => {
     expect(await screen.findByText("Add your first card to begin.")).toBeInTheDocument();
   });
 
+  test("shows due reviews separately from available New cards", async () => {
+    expect.assertions(2);
+    mockedLoadStudyState.mockResolvedValueOnce(makeStudyState({
+      cards: [makeCard()],
+      dueReviewCount: 3,
+      availableNewCount: 2,
+      sessionCardCount: 5,
+      dueCardCount: 5,
+    }));
+
+    render(<Home />);
+
+    expect(await screen.findByText("3 reviews due")).toBeVisible();
+    expect(screen.getByText("2 New available")).toBeVisible();
+  });
+
+  test("shows the next review time when caught up", async () => {
+    expect.assertions(2);
+    mockedLoadStudyState.mockResolvedValueOnce(makeStudyState({
+      cards: [makeCard()],
+      nextReviewAt: "2026-09-05T08:30:00.000Z",
+    }));
+
+    render(<StudyPage />);
+
+    expect(await screen.findByRole("heading", { name: /you are caught up/i })).toBeVisible();
+    expect(screen.getByText(/next review/i).closest("time")).toHaveAttribute("datetime", "2026-09-05T08:30:00.000Z");
+  });
+
   test("locks duplicate ratings and reconciles the authoritative response", async () => {
     expect.hasAssertions();
     const card = makeCard();
     const session = makeSession();
-    const state = { cards: [card], progress: [], dueCardCount: 1, activeSession: { ...session, currentCard: card, previews: [], undo: null }, latestCompletedSummary: null, serverNow: "2026-09-03T10:00:00.000Z", legacyImportEligible: false };
+    const state = makeStudyState({ cards: [card], dueReviewCount: 1, sessionCardCount: 1, dueCardCount: 1, activeSession: { ...session, currentCard: card, previews: [], undo: null } });
     mockedLoadStudyState.mockResolvedValueOnce(state);
     let resolveRating!: (value: Awaited<ReturnType<typeof rateRemoteCard>>) => void;
     mockedRateRemoteCard.mockReturnValueOnce(new Promise((resolve) => { resolveRating = resolve; }));
@@ -44,8 +73,43 @@ describe("SQLite collection flow", () => {
     await waitFor(() => expect(result.current.view.status).toBe("active"));
     act(() => { void result.current.rate("hard"); void result.current.rate("hard"); });
     expect(mockedRateRemoteCard).toHaveBeenCalledOnce();
-    await act(async () => resolveRating({ state, session: state.activeSession, ratingEventId: "00000000-0000-4000-8000-000000000020", undoExpiresAt: new Date(Date.now() + 5_000).toISOString(), serverNow: state.serverNow }));
+    await act(async () => resolveRating({ state, session: state.activeSession!, ratingEventId: "00000000-0000-4000-8000-000000000020", undoExpiresAt: new Date(Date.now() + 5_000).toISOString(), serverNow: state.serverNow }));
     expect(result.current.view.status).toBe("active");
+  });
+
+  test("starts a session over existing cards", async () => {
+    expect.hasAssertions();
+    mockedStartRemoteSession.mockClear();
+    const card = makeCard();
+    const session = makeSession();
+    const state = makeStudyState({
+      cards: [card],
+      dueReviewCount: 1,
+      sessionCardCount: 1,
+      dueCardCount: 1,
+    });
+    mockedLoadStudyState.mockResolvedValueOnce(state);
+    mockedStartRemoteSession.mockResolvedValueOnce({
+      ...state,
+      activeSession: { ...session, currentCard: card, previews: [], undo: null },
+    });
+
+    const { result } = renderHook(() => useStudySession());
+    await waitFor(() => expect(result.current.view.status).toBe("active"));
+    expect(mockedStartRemoteSession).toHaveBeenCalledOnce();
+  });
+
+  test("does not start a session when no cards are due", async () => {
+    expect.hasAssertions();
+    mockedStartRemoteSession.mockClear();
+    mockedLoadStudyState.mockResolvedValueOnce(makeStudyState({
+      cards: [makeCard()],
+      dueCardCount: 0,
+    }));
+
+    const { result } = renderHook(() => useStudySession());
+    await waitFor(() => expect(result.current.view.status).toBe("caught-up"));
+    expect(mockedStartRemoteSession).not.toHaveBeenCalled();
   });
 
   test("shows durable storage recovery when state loading fails", async () => {

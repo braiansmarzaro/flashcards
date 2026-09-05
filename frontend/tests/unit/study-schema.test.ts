@@ -15,12 +15,16 @@ describe("validateStudyDocument", () => {
     expect(validateStudyDocument(makeDocument({ cards: [makeCard({ explanation: "x".repeat(20_001) })] })).success).toBe(false);
   });
 
-  test("rejects capacity, duplicate ids, missing references, and incorrect counters", () => {
+  test("accepts growing collections while rejecting invalid relationships and counters", () => {
     expect.assertions(4);
-    const tooMany = Array.from({ length: 501 }, (_, index) =>
+    const growingCollection = Array.from({ length: 501 }, (_, index) =>
       makeCard({ id: `00000000-0000-4000-8000-${String(index).padStart(12, "0")}` }),
     );
-    expect(validateStudyDocument(makeDocument({ cards: tooMany })).success).toBe(false);
+    const cardIds = growingCollection.map((card) => card.id);
+    expect(validateStudyDocument(makeDocument({
+      cards: growingCollection,
+      activeSession: makePersistedSession({ startingCardIds: cardIds, queue: cardIds }),
+    })).success).toBe(true);
     expect(validateStudyDocument(makeDocument({ cards: [makeCard(), makeCard()] })).success).toBe(false);
     expect(validateStudyDocument(makeDocument({ activeSession: makePersistedSession({ queue: [IDS.card2] }) })).success).toBe(false);
     expect(validateStudyDocument(makeDocument({ activeSession: makePersistedSession({ counts: { hard: 1, good: 0, easy: 0, mastered: 0 } }) })).success).toBe(false);

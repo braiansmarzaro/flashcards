@@ -2,7 +2,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { useStudySession } from "@/app/study/useStudySession";
 import { loadStudyState, rateRemoteCard, undoRemoteRating } from "@/app/lib/persistence/study-api-client";
-import { makeCorrectionCard, makeSession } from "../fixtures/study";
+import { makeCorrectionCard, makeSession, makeStudyState } from "../fixtures/study";
 
 vi.mock("@/app/lib/persistence/study-api-client", () => ({
   loadStudyState: vi.fn(),
@@ -19,24 +19,22 @@ describe("study undo orchestration", () => {
   beforeEach(() => {
     const card = makeCorrectionCard();
     const active = makeSession({ startingCardIds: [card.id], queue: [card.id] });
-    const state = {
+    const state = makeStudyState({
       cards: [card],
-      progress: [],
+      dueReviewCount: 1,
+      sessionCardCount: 1,
       dueCardCount: 1,
       activeSession: { ...active, currentCard: card, previews: [], undo: null },
-      latestCompletedSummary: null,
-      serverNow: "2026-09-03T10:00:00.000Z",
-      legacyImportEligible: false,
-    };
+    });
     mockedLoadStudyState.mockResolvedValue(state);
     mockedRateRemoteCard.mockResolvedValue({
       state: { ...state, dueCardCount: 0, activeSession: null, latestCompletedSummary: { sessionId: active.id, startedAt: active.startedAt, completedAt: state.serverNow, startingCardCount: 1, counts: { hard: 0, good: 0, easy: 1, mastered: 1 } } },
-      session: { ...state.activeSession, status: "completed", completedAt: state.serverNow, queue: [], currentCard: null, counts: { hard: 0, good: 0, easy: 1, mastered: 1 } },
+      session: { ...state.activeSession!, status: "completed", completedAt: state.serverNow, queue: [], currentCard: null, counts: { hard: 0, good: 0, easy: 1, mastered: 1 } },
       ratingEventId: "00000000-0000-4000-8000-000000000020",
       undoExpiresAt: new Date(Date.now() + 5_000).toISOString(),
       serverNow: state.serverNow,
     });
-    mockedUndoRemoteRating.mockResolvedValue({ state, session: state.activeSession, ratingEventId: "00000000-0000-4000-8000-000000000020" });
+    mockedUndoRemoteRating.mockResolvedValue({ state, session: state.activeSession!, ratingEventId: "00000000-0000-4000-8000-000000000020" });
   });
 
   test("restores the latest rating with Ctrl+Z", async () => {

@@ -7,8 +7,8 @@ test("seeds once, retains learner cards, and renders sources locally", async ({ 
   test.setTimeout(120_000);
   await resetStudy(page.request);
   await page.goto("/");
-  await expect(page.getByLabel("60 cards")).toBeVisible();
   const initialIds = (await page.request.get("/api/study/state").then((response) => response.json())).cards.map((card: { id: string }) => card.id);
+  await expect(page.getByLabel(`${initialIds.length} cards`)).toBeVisible();
   for (let index = 0; index < 50; index += 1) await page.reload();
   expect((await page.request.get("/api/study/state").then((response) => response.json())).cards.map((card: { id: string }) => card.id)).toEqual(initialIds);
 
@@ -16,9 +16,9 @@ test("seeds once, retains learner cards, and renders sources locally", async ({ 
   await page.getByLabel("Mot français").fill("œuvre");
   await page.getByLabel("Explication en français").fill("résultat d'une création");
   await page.getByRole("button", { name: /save card/i }).click();
-  await expect(page.getByLabel("61 cards")).toBeVisible();
+  await expect(page.getByLabel(`${initialIds.length + 1} cards`)).toBeVisible();
   await page.reload();
-  await expect(page.getByLabel("61 cards")).toBeVisible();
+  await expect(page.getByLabel(`${initialIds.length + 1} cards`)).toBeVisible();
   await expect(page.getByText("œuvre", { exact: true })).toBeVisible();
 
   await page.route("https://**", (route) => route.abort());
@@ -48,5 +48,6 @@ test("offers explicit recovery and restores a pristine dataset", async ({ page }
   await expect(page.getByText(/could not be restored/i)).toBeVisible();
   await page.getByRole("button", { name: /start fresh/i }).click();
   await page.getByRole("button", { name: /confirm fresh start/i }).click();
-  await expect(page.getByLabel("60 cards")).toBeVisible();
+  const restored = await page.request.get("/api/study/state").then((response) => response.json());
+  await expect(page.getByLabel(`${restored.cards.length} cards`)).toBeVisible();
 });

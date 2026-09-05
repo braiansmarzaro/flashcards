@@ -1,39 +1,78 @@
 import { describe, expect, test } from "vitest";
-import { AdaptiveSpacedRepetition } from "@/app/lib/domain/spaced-repetition";
+import {
+  FSRS_ALGORITHM_ID,
+  FsrsSpacedRepetition,
+  type StoredCardSchedule,
+} from "@/app/lib/domain/spaced-repetition";
 
-describe("adaptive spaced repetition", () => {
-  test("adapts intervals to ratings and repeats hard cards in-session", () => {
-    expect.assertions(8);
-    const algorithm = new AdaptiveSpacedRepetition();
-    const now = new Date("2026-09-04T10:00:00.000Z");
-    const initial = algorithm.createSchedule("card-1", now);
+describe("FSRS spaced repetition", () => {
+  const NOW = new Date("2026-09-03T10:00:00.000Z");
 
-    const good = algorithm.review(initial, "good", now);
-    expect(good.dueAt).toBe("2026-09-05T10:00:00.000Z");
-    expect(good.repeatInSession).toBe(false);
-    expect(good.mastery).toBe("learning");
+  test("creates a validated deterministic New schedule", () => {
+    expect.assertions(1);
+    const schedule = new FsrsSpacedRepetition().createSchedule("card-1", NOW);
 
-    const secondGood = algorithm.review(good, "good", new Date(good.dueAt!));
-    expect(secondGood.dueAt).toBe("2026-09-11T10:00:00.000Z");
-
-    const easy = algorithm.review(initial, "easy", now);
-    expect(easy.dueAt).toBe("2026-09-08T10:00:00.000Z");
-    expect(easy.mastery).toBe("mastered");
-
-    const hard = algorithm.review(secondGood, "hard", now);
-    expect(hard.dueAt).toBe(now.toISOString());
-    expect(hard.repeatInSession).toBe(true);
+    expect(schedule).toEqual({
+      cardId: "card-1",
+      algorithmId: FSRS_ALGORITHM_ID,
+      dueAt: NOW.toISOString(),
+      state: {
+        state: "new",
+        lastReviewAt: null,
+        stability: 0,
+        difficulty: 0,
+        elapsedDays: 0,
+        scheduledDays: 0,
+        learningSteps: 0,
+        repetitions: 0,
+        lapses: 0,
+      },
+    });
   });
 
-  test("treats schedules from another algorithm as due and reinitializes them", () => {
-    expect.assertions(3);
-    const algorithm = new AdaptiveSpacedRepetition();
-    const now = new Date("2026-09-04T10:00:00.000Z");
-    const foreign = { cardId: "card-1", algorithmId: "other", dueAt: "2099-01-01T00:00:00.000Z", state: { opaque: true } };
+  test("maps Hard to Again and requeues it once", () => {
+    expect.assertions(4);
+    const algorithm = new FsrsSpacedRepetition();
+    const reviewed = algorithm.review(algorithm.createSchedule("card-1", NOW), "hard", NOW);
 
-    expect(algorithm.selectCards([foreign], now)).toEqual(["card-1"]);
-    const reviewed = algorithm.review(foreign, "good", now);
-    expect(reviewed.algorithmId).toBe(algorithm.id);
-    expect(reviewed.dueAt).toBe("2026-09-05T10:00:00.000Z");
+    expect(reviewed.dueAt).toBe("2026-09-03T10:10:00.000Z");
+    expect(reviewed.state.state).toBe("learning");
+    expect(reviewed.state.repetitions).toBe(1);
+    expect(reviewed.repeatInSession).toBe(true);
+  });
+
+  test("schedules Easy later than Good for equivalent New cards", () => {
+    expect.assertions(4);
+    const algorithm = new FsrsSpacedRepetition();
+    const schedule = algorithm.createSchedule("card-1", NOW);
+    const good = algorithm.review(schedule, "good", NOW);
+    const easy = algorithm.review(schedule, "easy", NOW);
+
+    expect(good.dueAt).toBe("2026-09-05T10:00:00.000Z");
+    expect(easy.dueAt).toBe("2026-09-11T10:00:00.000Z");
+    expect(good.state.state).toBe("review");
+    expect(new Date(easy.dueAt).getTime()).toBeGreaterThan(new Date(good.dueAt).getTime());
+  });
+
+  test("selects non-New cards only at or after their exact due instant", () => {
+    expect.assertions(1);
+    const algorithm = new FsrsSpacedRepetition();
+    const state = algorithm.review(algorithm.createSchedule("due", NOW), "good", NOW).state;
+    const schedules: StoredCardSchedule[] = [
+      { cardId: "overdue", algorithmId: FSRS_ALGORITHM_ID, dueAt: "2026-09-05T09:59:59.999Z", state },
+      { cardId: "due", algorithmId: FSRS_ALGORITHM_ID, dueAt: "2026-09-05T10:00:00.000Z", state },
+      { cardId: "future", algorithmId: FSRS_ALGORITHM_ID, dueAt: "2026-09-05T10:00:00.001Z", state },
+      { cardId: "new", algorithmId: FSRS_ALGORITHM_ID, dueAt: NOW.toISOString(), state: algorithm.createSchedule("new", NOW).state },
+    ];
+
+    expect(algorithm.selectCards(schedules, new Date("2026-09-05T10:00:00.000Z"))).toEqual(["overdue", "due"]);
+  });
+
+  test("rejects malformed and unsupported persisted schedule state", () => {
+    expect.assertions(2);
+    const algorithm = new FsrsSpacedRepetition();
+
+    expect(() => algorithm.review({ cardId: "card-1", algorithmId: FSRS_ALGORITHM_ID, dueAt: NOW.toISOString(), state: {} }, "good", NOW)).toThrow(/schedule/i);
+    expect(() => algorithm.review({ cardId: "card-1", algorithmId: "future-v2", dueAt: NOW.toISOString(), state: algorithm.createSchedule("card-1", NOW).state }, "good", NOW)).toThrow(/schedule/i);
   });
 });

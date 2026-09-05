@@ -4,34 +4,37 @@ import QuickAddForm from "@/app/components/QuickAddForm";
 import StorageRecovery from "@/app/components/StorageRecovery";
 import Home from "@/app/page";
 import { FRENCH_DATASET } from "@/app/lib/dataset";
-import { loadStudyState } from "@/app/lib/persistence/study-api-client";
+import { initializeStudyPreferences, loadStudyState } from "@/app/lib/persistence/study-api-client";
+import { makeStudyState } from "../fixtures/study";
 
 vi.mock("@/app/lib/persistence/study-api-client", () => ({
   loadStudyState: vi.fn(),
   createStudyCard: vi.fn(),
   freshStartStudy: vi.fn(),
+  initializeStudyPreferences: vi.fn(),
+  updateStudyPreferences: vi.fn(),
 }));
 
 const mockedLoadStudyState = vi.mocked(loadStudyState);
+const mockedInitializePreferences = vi.mocked(initializeStudyPreferences);
 
 describe("first-use collection", () => {
   beforeEach(() => {
     localStorage.clear();
-    mockedLoadStudyState.mockResolvedValue({
+    const state = makeStudyState({
       cards: FRENCH_DATASET.cards,
-      progress: [],
+      availableNewCount: 10,
+      sessionCardCount: 10,
       dueCardCount: FRENCH_DATASET.cards.length,
-      activeSession: null,
-      latestCompletedSummary: null,
-      serverNow: "2026-09-03T10:00:00.000Z",
-      legacyImportEligible: false,
     });
+    mockedLoadStudyState.mockResolvedValue(state);
+    mockedInitializePreferences.mockResolvedValue(state);
   });
 
   test("seeds the bundled dataset and links to its sources", async () => {
     expect.assertions(3);
     render(<Home />);
-    expect(await screen.findByLabelText("60 cards")).toBeVisible();
+    expect(await screen.findByLabelText(`${FRENCH_DATASET.cards.length} cards`)).toBeVisible();
     expect(screen.getByRole("link", { name: /view sources and licenses/i })).toHaveAttribute("href", "/sources");
     expect(mockedLoadStudyState).toHaveBeenCalledOnce();
   });

@@ -4,7 +4,7 @@ import ControlDock from "@/app/components/ControlDock";
 import Flashcard from "@/app/components/Flashcard";
 import { triggerHaptic } from "@/app/lib/browser-feedback";
 import { useStudySession } from "@/app/study/useStudySession";
-import { makeCorrectionCard, makeSession } from "../fixtures/study";
+import { makeCorrectionCard, makeSession, makeStudyState } from "../fixtures/study";
 import { loadStudyState } from "@/app/lib/persistence/study-api-client";
 
 vi.mock("@/app/lib/persistence/study-api-client", () => ({
@@ -20,15 +20,13 @@ describe("accessible study behavior", () => {
   beforeEach(() => {
     const card = makeCorrectionCard();
     const session = makeSession({ startingCardIds: [card.id], queue: [card.id] });
-    mockedLoadStudyState.mockResolvedValue({
+    mockedLoadStudyState.mockResolvedValue(makeStudyState({
       cards: [card],
-      progress: [],
+      dueReviewCount: 1,
+      sessionCardCount: 1,
       dueCardCount: 1,
       activeSession: { ...session, currentCard: card, previews: [], undo: null },
-      latestCompletedSummary: null,
-      serverNow: "2026-09-03T10:00:00.000Z",
-      legacyImportEligible: false,
-    });
+    }));
   });
 
   test("provides semantic keyboard-focusable controls", () => {

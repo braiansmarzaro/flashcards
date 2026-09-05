@@ -1,5 +1,6 @@
 import { performance } from "node:perf_hooks";
 import { expect, test } from "@playwright/test";
+import { FRENCH_DATASET } from "../app/lib/dataset";
 import { SqliteStudyRepository } from "../app/lib/server/study-repository-sqlite";
 import { createTemporarySqliteDatabase } from "../tests/fixtures/sqlite";
 import { createFixedStudyRuntime } from "../tests/fixtures/study-runtime";
@@ -18,7 +19,7 @@ test("keeps 95 percent of SQLite actions below 500 ms at target scale", () => {
       INSERT INTO card_progress (card_id, mastery, review_count, updated_at) VALUES (?, 'learning', 0, ?)
     `);
     repository.database.connection.transaction(() => {
-      for (let index = 60; index < 500; index += 1) {
+      for (let index = FRENCH_DATASET.cards.length; index < 500; index += 1) {
         const id = `10000000-0000-4000-8000-${String(index).padStart(12, "0")}`;
         insertCard.run(id, `Question ${index}`, now, now);
         insertProgress.run(id, now);

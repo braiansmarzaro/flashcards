@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { FRENCH_DATASET } from "@/app/lib/dataset";
 import { validateDataset } from "@/app/lib/dataset/validate-dataset";
 import { makeDataset } from "../fixtures/dataset";
 
@@ -6,6 +7,20 @@ describe("validateDataset", () => {
   test("accepts a balanced offline release", () => {
     expect.assertions(1);
     expect(validateDataset(makeDataset())).toEqual({ valid: true, dataset: makeDataset() });
+  });
+
+  test("includes the DELF B2 preparation deck", () => {
+    expect.assertions(6);
+    const b2Cards = FRENCH_DATASET.cards.filter((card) => card.cefrLevel === "B2");
+    const wordCards = b2Cards.filter((card) => card.kind === "word-explanation");
+    const completionCards = b2Cards.filter((card) => card.kind === "phrase-correction" && card.incorrectPhrase.includes("_____"));
+
+    expect(b2Cards.length).toBeGreaterThanOrEqual(60);
+    expect(wordCards.length).toBeGreaterThanOrEqual(28);
+    expect(b2Cards.filter((card) => card.kind === "phrase-correction").length).toBeGreaterThanOrEqual(32);
+    expect(completionCards.length).toBeGreaterThanOrEqual(20);
+    expect(completionCards.every((card) => card.kind === "phrase-correction" && !card.correctedPhrase.includes("_____"))).toBe(true);
+    expect(wordCards.every((card) => card.explanation.includes("**Exemple :**"))).toBe(true);
   });
 
   test.each([

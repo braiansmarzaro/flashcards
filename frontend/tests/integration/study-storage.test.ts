@@ -42,14 +42,14 @@ describe("study storage contract", () => {
     expect(loadStudyDocument().status).toBe("invalid");
     expect(clearAndInitialize()).toEqual({ status: "saved" });
     const loaded = loadStudyDocument();
-    expect(loaded.status === "ready" && loaded.document.cards).toHaveLength(60);
+    expect(loaded.status === "ready" && loaded.document.cards).toHaveLength(FRENCH_DATASET.cards.length);
     expect(loaded.status === "ready" && loaded.document.seededDatasetVersion).toBe(FRENCH_DATASET.datasetVersion);
   });
 
   test("initializes one pristine copy and never appends cards on ordinary reload", () => {
     expect.assertions(53);
     const document = initializeStudyDocument();
-    expect(document.cards).toHaveLength(60);
+    expect(document.cards).toHaveLength(FRENCH_DATASET.cards.length);
     expect(saveStudyDocument(document)).toEqual({ status: "saved" });
     const ids = document.cards.map((card) => card.id);
     for (let index = 0; index < 50; index += 1) expect(loadStudyDocument().status).toBe("ready");
