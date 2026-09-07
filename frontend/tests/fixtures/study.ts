@@ -4,6 +4,7 @@ import type {
   StudySession,
   WordExplanationCard,
 } from "@/app/lib/domain/types";
+import type { StudyState } from "@/app/lib/persistence/types";
 
 export const IDS = {
   card1: "00000000-0000-4000-8000-000000000001",
@@ -14,6 +15,24 @@ export const IDS = {
 };
 
 export const NOW = "2026-09-03T10:00:00.000Z";
+
+export function makeStudyState(overrides: Partial<StudyState> = {}): StudyState {
+  return {
+    cards: [],
+    progress: [],
+    dueReviewCount: 0,
+    availableNewCount: 0,
+    sessionCardCount: 0,
+    nextReviewAt: null,
+    preferences: { dailyNewCardLimit: 10, timeZone: "UTC", updatedAt: NOW },
+    dueCardCount: 0,
+    activeSession: null,
+    latestCompletedSummary: null,
+    serverNow: NOW,
+    legacyImportEligible: false,
+    ...overrides,
+  };
+}
 
 export function makeCard(overrides: Partial<WordExplanationCard> = {}): WordExplanationCard {
   return {

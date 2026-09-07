@@ -1,5 +1,5 @@
 import type { Card } from "../domain/types";
-import type { CreateCardCommand, RateCardCommand, StartSessionCommand, StudySessionState, StudyState, UndoRatingCommand } from "./types";
+import type { CreateCardCommand, InitializePreferencesCommand, RateCardCommand, StartSessionCommand, StudySessionState, StudyState, UndoRatingCommand, UpdatePreferencesCommand } from "./types";
 import { studyStateResponseSchema } from "./study-api-schema";
 
 interface ApiErrorEnvelope {
@@ -73,5 +73,19 @@ export async function freshStartStudy(): Promise<StudyState> {
   return studyStateResponseSchema.parse(await requestJson("/api/study/fresh-start", {
     method: "POST",
     body: JSON.stringify({ commandId: crypto.randomUUID(), confirmationToken: "RESET_LOCAL_STUDY_DATA" }),
+  })) as StudyState;
+}
+
+export async function initializeStudyPreferences(command: InitializePreferencesCommand): Promise<StudyState> {
+  return studyStateResponseSchema.parse(await requestJson("/api/study/preferences/initialize", {
+    method: "POST",
+    body: JSON.stringify(command),
+  })) as StudyState;
+}
+
+export async function updateStudyPreferences(command: UpdatePreferencesCommand): Promise<StudyState> {
+  return studyStateResponseSchema.parse(await requestJson("/api/study/preferences", {
+    method: "PUT",
+    body: JSON.stringify(command),
   })) as StudyState;
 }

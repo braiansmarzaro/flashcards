@@ -1,8 +1,8 @@
-# Dataset Review: French 2026.09.1
+# Dataset Review: French 2026.09.2
 
 ## Review Basis
 
-Reviewed against the bundled release on 2026-09-03.
+Reviewed against the bundled release on 2026-09-07.
 
 - **CEFR basis**: A1 everyday concrete language; A2 routine communication; B1 independent abstract language; B2 precise argumentation; C1 advanced formal expression; C2 specialized and rare expression.
 - **Source S1**: `french-wiktionary-2026-09-01`, the 2026-09-01 French Wiktionary extraction published by Kaikki.
@@ -54,6 +54,11 @@ Reviewed against the bundled release on 2026-09-03.
 | B2-08 | pertinent | B2 argumentation | Word | S1, NQ, SA, R |
 | B2-09 | Après qu'il soit parti… | B2 argumentation | Correction | S1, NQ, SA, R |
 | B2-10 | C'est moi qui a préparé… | B2 argumentation | Correction | S1, NQ, SA, R |
+| B2-11–30 | Argumentation, connecteurs et évaluation des sources | DELF B2 production and comprehension | Word | S1, NQ, SA, R |
+| B2-31–40 | Subjonctif, hypothèse, accords et cohésion | DELF B2 grammatical accuracy | Correction | S1, NQ, SA, R |
+| B2-41–60 | Structures complexes, connecteurs et registre formel | DELF B2 language control | Completion | S1, NQ, SA, R |
+| B2-61–66 | Problématique, thèse, implicite, reformulation and debate | DELF B2 document analysis and interaction | Word | S1, NQ, SA, R |
+| B2-67–76 | Synthesis, oral plan, objections and formal correspondence | DELF B2 productive skills | Completion | S1, NQ, SA, R |
 | C1-01 | pérenniser | C1 formal | Word | S1, NQ, SA, R |
 | C1-02 | préconiser | C1 formal | Word | S1, NQ, SA, R |
 | C1-03 | lacunaire | C1 formal | Word | S1, NQ, SA, R |

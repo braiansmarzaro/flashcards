@@ -43,8 +43,8 @@ const persistedSessionSchema = z.object({
   status: z.literal("active"),
   startedAt: timestampSchema,
   completedAt: z.null(),
-  startingCardIds: z.array(idSchema).min(1).max(500),
-  queue: z.array(idSchema).min(1).max(500),
+  startingCardIds: z.array(idSchema).min(1),
+  queue: z.array(idSchema).min(1),
   currentSide: z.enum(["front", "back"]),
   counts: ratingCountsSchema,
   ratingEvents: z.array(ratingEventSchema),
@@ -98,13 +98,13 @@ function validateRelationships(document: PersistedStudyDocument, context: z.Refi
 export const studyDocumentSchema = z.object({
   schemaVersion: z.literal(2),
   seededDatasetVersion: z.string().min(1).nullable(),
-  cards: z.array(cardSchema).max(500),
+  cards: z.array(cardSchema),
   activeSession: persistedSessionSchema.nullable(),
   sessionHistory: z.array(summarySchema),
 }).superRefine(validateRelationships);
 
 const version1CardSchema = z.object({ id: idSchema, front: contentSchema, back: contentSchema, mastery: z.enum(["learning", "mastered"]), createdAt: timestampSchema, updatedAt: timestampSchema });
-const version1DocumentSchema = z.object({ schemaVersion: z.literal(1), cards: z.array(version1CardSchema).max(500), activeSession: persistedSessionSchema.nullable(), sessionHistory: z.array(summarySchema) });
+const version1DocumentSchema = z.object({ schemaVersion: z.literal(1), cards: z.array(version1CardSchema), activeSession: persistedSessionSchema.nullable(), sessionHistory: z.array(summarySchema) });
 
 export function validateStudyDocument(input: unknown) {
   return studyDocumentSchema.safeParse(input);

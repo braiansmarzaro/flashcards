@@ -1,3 +1,5 @@
+import Database from "better-sqlite3";
+import { resolve } from "node:path";
 import type { APIRequestContext, Page } from "@playwright/test";
 import type { PersistedStudyDocument } from "../../app/lib/domain/types";
 
@@ -34,4 +36,24 @@ export function learnerWord(id: string, term: string, explanation: string) {
     createdAt: timestamp,
     updatedAt: timestamp,
   };
+}
+
+export function scheduleAllCardsDue(): void {
+  const database = new Database(resolve(process.env.FLUXFLASH_DB_PATH ?? "data/study.sqlite"));
+  const now = new Date();
+  const state = JSON.stringify({
+    state: "review",
+    lastReviewAt: new Date(now.getTime() - 86_400_000).toISOString(),
+    stability: 2.3065,
+    difficulty: 2.11810397,
+    elapsedDays: 2,
+    scheduledDays: 2,
+    learningSteps: 0,
+    repetitions: 1,
+    lapses: 0,
+  });
+  database.prepare(`
+    UPDATE card_progress SET due_at = ?, algorithm_id = 'fsrs-6-v1', algorithm_state = ?
+  `).run(now.toISOString(), state);
+  database.close();
 }

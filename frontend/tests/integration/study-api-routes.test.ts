@@ -84,6 +84,7 @@ describe("study API routes", () => {
   test("returns NO_CARDS_DUE with authoritative caught-up state", async () => {
     expect.assertions(3);
     arrangeService([IDS.session], false);
+    repository!.updatePreferences({ commandId: IDS.event, dailyNewCardLimit: 0 });
 
     const response = await startSession(new Request("http://localhost/api/study/sessions", {
       method: "POST",

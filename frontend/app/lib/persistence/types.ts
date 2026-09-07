@@ -6,6 +6,7 @@ import type {
   RatingCounts,
   SessionSummary,
 } from "../domain/types";
+import type { ScheduleState } from "../domain/spaced-repetition";
 
 export interface ValidationIssue {
   path: string;
@@ -40,8 +41,21 @@ export interface CardProgress {
   reviewCount: number;
   dueAt: string | null;
   algorithmId: string | null;
-  algorithmState: unknown;
+  scheduleState: ScheduleState;
   updatedAt: string;
+}
+
+export interface StudyPreferences {
+  dailyNewCardLimit: number;
+  timeZone: string;
+  updatedAt: string;
+}
+
+export interface DailyIntroduction {
+  cardId: string;
+  localDate: string;
+  introducedAt: string;
+  sessionId: string;
 }
 
 export interface PersistedRatingEvent {
@@ -80,6 +94,12 @@ export interface StudySessionState {
 export interface StudyState {
   cards: Card[];
   progress: CardProgress[];
+  dueReviewCount: number;
+  availableNewCount: number;
+  sessionCardCount: number;
+  nextReviewAt: string | null;
+  preferences: StudyPreferences;
+  /** @deprecated Use sessionCardCount. */
   dueCardCount: number;
   activeSession: StudySessionState | null;
   latestCompletedSummary: SessionSummary | null;
@@ -89,7 +109,7 @@ export interface StudyState {
 
 export interface MutationCommand {
   commandId: string;
-  operation: "create-card" | "start-session" | "rate-card" | "undo-rating" | "legacy-import" | "fresh-start";
+  operation: "create-card" | "start-session" | "rate-card" | "undo-rating" | "legacy-import" | "fresh-start" | "initialize-preferences" | "update-preferences";
   payloadFingerprint: string;
 }
 
@@ -106,6 +126,16 @@ export interface CreateCardCommand {
 
 export interface StartSessionCommand {
   commandId: string;
+}
+
+export interface InitializePreferencesCommand {
+  commandId: string;
+  timeZone: string;
+}
+
+export interface UpdatePreferencesCommand {
+  commandId: string;
+  dailyNewCardLimit: number;
 }
 
 export interface RateCardCommand {

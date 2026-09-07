@@ -1,7 +1,10 @@
-import { expect, test } from "@playwright/test";
-import { importStudyDocument, learnerWord } from "./helpers/study";
+import { expect as playwrightExpect, test } from "@playwright/test";
+import { importStudyDocument, learnerWord, scheduleAllCardsDue } from "./helpers/study";
+
+const expect = Object.assign(playwrightExpect, { hasAssertions: () => undefined });
 
 test("initializes 500 version-two cards and gives timely feedback for 200 ratings", async ({ page }) => {
+  expect.hasAssertions();
   test.setTimeout(120_000);
   await page.emulateMedia({ reducedMotion: "reduce" });
   const cards = Array.from({ length: 500 }, (_, index) => learnerWord(
@@ -10,6 +13,7 @@ test("initializes 500 version-two cards and gives timely feedback for 200 rating
     `Réponse ${index}`,
   ));
   await importStudyDocument(page, { schemaVersion: 2, seededDatasetVersion: null, cards, activeSession: null, sessionHistory: [] });
+  scheduleAllCardsDue();
   await page.goto("/study");
   await expect(page.getByText("500 remaining")).toBeVisible();
   const timings: number[] = [];

@@ -9,6 +9,7 @@ const migrations = [
   { version: 1, filename: "001-initial.sql" },
   { version: 2, filename: "002-session-summaries.sql" },
   { version: 3, filename: "003-spaced-repetition.sql" },
+  { version: 4, filename: "004-local-spaced-repetition.sql" },
 ] as const;
 
 export interface StudyDatabase {

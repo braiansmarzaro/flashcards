@@ -9,9 +9,10 @@ import type { StudySessionState, StudyState } from "../lib/persistence/types";
 type StudyView =
   | { status: "loading" }
   | { status: "empty" }
+  | { status: "caught-up"; state: StudyState }
   | { status: "recovery" }
   | { status: "active"; document: PersistedStudyDocument; session: StudySession; temporary: false }
-  | { status: "complete"; summary: SessionSummary; document: PersistedStudyDocument; session: StudySession; temporary: false };
+  | { status: "complete"; summary: SessionSummary; document: PersistedStudyDocument; session: StudySession; state: StudyState; temporary: false };
 
 function documentFrom(state: StudyState): PersistedStudyDocument {
   return {
@@ -48,7 +49,18 @@ function sessionFrom(session: StudySessionState, ratingEventId?: string, undoExp
 async function initializeStudy(): Promise<StudyView> {
   let state = await loadStudyState();
   if (state.cards.length === 0) return { status: "empty" };
-  if (!state.activeSession) state = await startRemoteSession({ commandId: crypto.randomUUID() });
+  if (!state.activeSession && state.sessionCardCount === 0) return { status: "caught-up", state };
+  if (!state.activeSession) {
+    try {
+      state = await startRemoteSession({ commandId: crypto.randomUUID() });
+    } catch (error) {
+      const caughtUp = error && typeof error === "object" && "code" in error && "state" in error
+        ? error as { code: string; state?: StudyState }
+        : undefined;
+      if (caughtUp?.code === "NO_CARDS_DUE" && caughtUp.state) return { status: "caught-up", state: caughtUp.state };
+      throw error;
+    }
+  }
   if (!state.activeSession) return { status: "recovery" };
   return {
     status: "active",
@@ -96,7 +108,7 @@ export function useStudySession() {
           startingCardCount: session.startingCardIds.length,
           counts: session.counts,
         };
-        setView({ status: "complete", summary, document, session, temporary: false });
+        setView({ status: "complete", summary, document, session, state: result.state, temporary: false });
       } else {
         setView({ status: "active", document, session, temporary: false });
       }

@@ -32,9 +32,10 @@ describe("first-use collection", () => {
   });
 
   test("seeds the bundled dataset and links to its sources", async () => {
-    expect.assertions(3);
+    expect.assertions(4);
     render(<Home />);
     expect(await screen.findByLabelText(`${FRENCH_DATASET.cards.length} cards`)).toBeVisible();
+    expect(screen.getByRole("link", { name: /view personal insights/i })).toHaveAttribute("href", "/insights");
     expect(screen.getByRole("link", { name: /view sources and licenses/i })).toHaveAttribute("href", "/sources");
     expect(mockedLoadStudyState).toHaveBeenCalledOnce();
   });

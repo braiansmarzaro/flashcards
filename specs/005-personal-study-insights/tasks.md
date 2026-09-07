@@ -30,7 +30,7 @@ foundational because all stories use them.
 
 **Purpose**: Establish deterministic insight fixtures without changing production behavior.
 
-- [ ] T001 Add reusable effective/reversed rating, card schedule, controlled-clock, and time-zone fixture builders in `frontend/tests/fixtures/personal-insights.ts`
+- [X] T001 Add reusable effective/reversed rating, card schedule, controlled-clock, and time-zone fixture builders in `frontend/tests/fixtures/personal-insights.ts`
 
 ---
 
@@ -41,13 +41,13 @@ insight section.
 
 **CRITICAL**: No user story work begins until this phase passes its focused tests.
 
-- [ ] T002 [P] Add failing tests for IANA validation, local date keys, trailing/future date sequences, exact boundaries, and DST-short/long days in `frontend/tests/unit/insight-time.test.ts`
-- [ ] T003 Implement validated IANA time-zone handling and pure local-date window helpers using `Intl.DateTimeFormat` in `frontend/app/lib/domain/insight-time.ts`
-- [ ] T004 Define `PersonalInsightFacts`, snapshot, activity, retention, difficult-card, and workload types without persistence dependencies in `frontend/app/lib/domain/personal-insights.ts`
-- [ ] T005 Extend the read-only repository contract with one consistent personal-insight facts operation in `frontend/app/lib/server/study-repository.ts`
-- [ ] T006 Add a single SQLite read transaction that loads effective rating facts, prompt-only card facts, and current non-null schedules without writes in `frontend/app/lib/server/study-repository-sqlite.ts`
-- [ ] T007 Expose the repository insight operation through the existing application boundary in `frontend/app/lib/server/study-service.ts`
-- [ ] T008 [P] Add the complete Zod snapshot schema and a time-zone-encoded uncached GET client in `frontend/app/lib/persistence/personal-insights-api.ts`
+- [X] T002 [P] Add failing tests for IANA validation, local date keys, trailing/future date sequences, exact boundaries, and DST-short/long days in `frontend/tests/unit/insight-time.test.ts`
+- [X] T003 Implement validated IANA time-zone handling and pure local-date window helpers using `Intl.DateTimeFormat` in `frontend/app/lib/domain/insight-time.ts`
+- [X] T004 Define `PersonalInsightFacts`, snapshot, activity, retention, difficult-card, and workload types without persistence dependencies in `frontend/app/lib/domain/personal-insights.ts`
+- [X] T005 Extend the read-only repository contract with one consistent personal-insight facts operation in `frontend/app/lib/server/study-repository.ts`
+- [X] T006 Add a single SQLite read transaction that loads effective rating facts, prompt-only card facts, and current non-null schedules without writes in `frontend/app/lib/server/study-repository-sqlite.ts`
+- [X] T007 Expose the repository insight operation through the existing application boundary in `frontend/app/lib/server/study-service.ts`
+- [X] T008 [P] Add the complete Zod snapshot schema and a time-zone-encoded uncached GET client in `frontend/app/lib/persistence/personal-insights-api.ts`
 
 **Checkpoint**: Shared source facts are read consistently, date windows are deterministic, and browser
 code has a typed transport boundary. No metric projection or UI is implemented yet.
@@ -65,18 +65,18 @@ day counts, and no-activity state without implementing retention, difficulty, or
 
 ### Tests for User Story 1
 
-- [ ] T009 [P] [US1] Add failing unit cases for zero-filled 30-day activity, 7/30 totals, active-day counts, boundary inclusion, and reversed-event exclusion in `frontend/tests/unit/personal-insights.test.ts`
-- [ ] T010 [P] [US1] Add failing repository/API cases for authoritative `generatedAt`, echoed time zone, invalid-zone rejection before reads, effective activity, and zero database writes in `frontend/tests/integration/personal-insights-api.test.ts`
-- [ ] T011 [P] [US1] Add failing loading, populated activity, zero-activity, keyboard, and error-state component cases in `frontend/tests/integration/personal-insights-page.test.tsx`
+- [X] T009 [P] [US1] Add failing unit cases for zero-filled 30-day activity, 7/30 totals, active-day counts, boundary inclusion, and reversed-event exclusion in `frontend/tests/unit/personal-insights.test.ts`
+- [X] T010 [P] [US1] Add failing repository/API cases for authoritative `generatedAt`, echoed time zone, invalid-zone rejection before reads, effective activity, and zero database writes in `frontend/tests/integration/personal-insights-api.test.ts`
+- [X] T011 [P] [US1] Add failing loading, populated activity, zero-activity, keyboard, and error-state component cases in `frontend/tests/integration/personal-insights-page.test.tsx`
 
 ### Implementation for User Story 1
 
-- [ ] T012 [P] [US1] Implement activity bucketing and 7/30-day summaries over effective events in `frontend/app/lib/domain/activity-insights.ts`
-- [ ] T013 [US1] Compose authoritative insight context and activity output in the study service while preserving a read-only repository call in `frontend/app/lib/server/study-service.ts`
-- [ ] T014 [US1] Implement validated `GET /api/study/insights?timeZone=...` with the existing safe error envelope in `frontend/app/api/study/insights/route.ts`
-- [ ] T015 [P] [US1] Build text-first 7/30 totals and a fixed-size accessible 30-day activity visualization with empty-state semantics in `frontend/app/components/ActivityInsights.tsx`
-- [ ] T016 [US1] Create the `/insights` loading/ready/unavailable page orchestration and integrate `ActivityInsights` in `frontend/app/insights/page.tsx`
-- [ ] T017 [US1] Add a keyboard-accessible personal-insights navigation control to the collection header in `frontend/app/page.tsx`
+- [X] T012 [P] [US1] Implement activity bucketing and 7/30-day summaries over effective events in `frontend/app/lib/domain/activity-insights.ts`
+- [X] T013 [US1] Compose authoritative insight context and activity output in the study service while preserving a read-only repository call in `frontend/app/lib/server/study-service.ts`
+- [X] T014 [US1] Implement validated `GET /api/study/insights?timeZone=...` with the existing safe error envelope in `frontend/app/api/study/insights/route.ts`
+- [X] T015 [P] [US1] Build text-first 7/30 totals and a fixed-size accessible 30-day activity visualization with empty-state semantics in `frontend/app/components/ActivityInsights.tsx`
+- [X] T016 [US1] Create the `/insights` loading/ready/unavailable page orchestration and integrate `ActivityInsights` in `frontend/app/insights/page.tsx`
+- [X] T017 [US1] Add a keyboard-accessible personal-insights navigation control to the collection header in `frontend/app/page.tsx`
 
 **Checkpoint**: User Story 1 is usable end to end as the MVP and passes T009-T011 independently.
 
@@ -93,18 +93,18 @@ ranking, prompt-only output, and independent empty states.
 
 ### Tests for User Story 2
 
-- [ ] T018 [P] [US2] Add failing retention formula, nullable zero-attempt, daily trend, reversed-event, qualification, top-ten, and tie-break cases in `frontend/tests/unit/personal-insights.test.ts`
-- [ ] T019 [P] [US2] Add failing SQLite and API cases for effective lifetime card grouping, prompt-only serialization, retention summaries, stable ranking, and refresh after rating/undo in `frontend/tests/integration/sqlite-personal-insights.test.ts` and `frontend/tests/integration/personal-insights-api.test.ts`
-- [ ] T020 [P] [US2] Add failing retention text/visual equivalence, insufficient-data, difficult-card ordering, and answer-concealment cases in `frontend/tests/integration/personal-insights-page.test.tsx`
+- [X] T018 [P] [US2] Add failing retention formula, nullable zero-attempt, daily trend, reversed-event, qualification, top-ten, and tie-break cases in `frontend/tests/unit/personal-insights.test.ts`
+- [X] T019 [P] [US2] Add failing SQLite and API cases for effective lifetime card grouping, prompt-only serialization, retention summaries, stable ranking, and refresh after rating/undo in `frontend/tests/integration/sqlite-personal-insights.test.ts` and `frontend/tests/integration/personal-insights-api.test.ts`
+- [X] T020 [P] [US2] Add failing retention text/visual equivalence, insufficient-data, difficult-card ordering, and answer-concealment cases in `frontend/tests/integration/personal-insights-page.test.tsx`
 
 ### Implementation for User Story 2
 
-- [ ] T021 [P] [US2] Implement successful/attempt counts, nullable rates, 7/30 summaries, and 30 daily retention points in `frontend/app/lib/domain/retention-insights.ts`
-- [ ] T022 [P] [US2] Implement three-attempt qualification, Hard-share ranking, latest-Hard/card-ID tie breaks, top-ten limiting, and prompt-only projection in `frontend/app/lib/domain/difficult-card-insights.ts`
-- [ ] T023 [US2] Add retention and difficult-card projection to the authoritative snapshot composition in `frontend/app/lib/server/study-service.ts`
-- [ ] T024 [P] [US2] Build accessible retention summaries/trend with explicit attempt counts and null-rate treatment in `frontend/app/components/RetentionInsights.tsx`
-- [ ] T025 [P] [US2] Build the prompt-only difficult-card list with attempts, Hard counts/shares, stable keys, and insufficient-data state in `frontend/app/components/DifficultCards.tsx`
-- [ ] T026 [US2] Integrate retention and difficult-card sections without changing the activity increment in `frontend/app/insights/page.tsx`
+- [X] T021 [P] [US2] Implement successful/attempt counts, nullable rates, 7/30 summaries, and 30 daily retention points in `frontend/app/lib/domain/retention-insights.ts`
+- [X] T022 [P] [US2] Implement three-attempt qualification, Hard-share ranking, latest-Hard/card-ID tie breaks, top-ten limiting, and prompt-only projection in `frontend/app/lib/domain/difficult-card-insights.ts`
+- [X] T023 [US2] Add retention and difficult-card projection to the authoritative snapshot composition in `frontend/app/lib/server/study-service.ts`
+- [X] T024 [P] [US2] Build accessible retention summaries/trend with explicit attempt counts and null-rate treatment in `frontend/app/components/RetentionInsights.tsx`
+- [X] T025 [P] [US2] Build the prompt-only difficult-card list with attempts, Hard counts/shares, stable keys, and insufficient-data state in `frontend/app/components/DifficultCards.tsx`
+- [X] T026 [US2] Integrate retention and difficult-card sections without changing the activity increment in `frontend/app/insights/page.tsx`
 
 **Checkpoint**: User Stories 1 and 2 both work; US2 passes T018-T020 with workload still independently absent.
 
@@ -121,16 +121,16 @@ all horizon totals, the no-workload state, and zero retained writes.
 
 ### Tests for User Story 3
 
-- [ ] T027 [P] [US3] Add failing exact-now overdue, unseen exclusion, local date bucket, 7/30 horizon, DST, and intentional overdue/today overlap cases in `frontend/tests/unit/personal-insights.test.ts`
-- [ ] T028 [P] [US3] Add failing SQLite/API cases for current non-null schedules, one bucket per card, horizon totals, stable refresh, and unchanged rating/schedule/session rows in `frontend/tests/integration/sqlite-personal-insights.test.ts` and `frontend/tests/integration/personal-insights-api.test.ts`
-- [ ] T029 [P] [US3] Add failing workload summary, daily text-equivalent, no-schedule state, keyboard, and narrow-layout cases in `frontend/tests/integration/personal-insights-page.test.tsx`
+- [X] T027 [P] [US3] Add failing exact-now overdue, unseen exclusion, local date bucket, 7/30 horizon, DST, and intentional overdue/today overlap cases in `frontend/tests/unit/personal-insights.test.ts`
+- [X] T028 [P] [US3] Add failing SQLite/API cases for current non-null schedules, one bucket per card, horizon totals, stable refresh, and unchanged rating/schedule/session rows in `frontend/tests/integration/sqlite-personal-insights.test.ts` and `frontend/tests/integration/personal-insights-api.test.ts`
+- [X] T029 [P] [US3] Add failing workload summary, daily text-equivalent, no-schedule state, keyboard, and narrow-layout cases in `frontend/tests/integration/personal-insights-page.test.tsx`
 
 ### Implementation for User Story 3
 
-- [ ] T030 [P] [US3] Implement absolute overdue checks, local due-date bucketing, unseen exclusion, and today/7/30 totals in `frontend/app/lib/domain/workload-insights.ts`
-- [ ] T031 [US3] Add workload projection to the authoritative snapshot composition in `frontend/app/lib/server/study-service.ts`
-- [ ] T032 [P] [US3] Build accessible workload totals and fixed-size 30-day daily visualization with no-schedule semantics in `frontend/app/components/ReviewWorkload.tsx`
-- [ ] T033 [US3] Integrate workload into the existing insights page without changing activity, retention, or difficulty behavior in `frontend/app/insights/page.tsx`
+- [X] T030 [P] [US3] Implement absolute overdue checks, local due-date bucketing, unseen exclusion, and today/7/30 totals in `frontend/app/lib/domain/workload-insights.ts`
+- [X] T031 [US3] Add workload projection to the authoritative snapshot composition in `frontend/app/lib/server/study-service.ts`
+- [X] T032 [P] [US3] Build accessible workload totals and fixed-size 30-day daily visualization with no-schedule semantics in `frontend/app/components/ReviewWorkload.tsx`
+- [X] T033 [US3] Integrate workload into the existing insights page without changing activity, retention, or difficulty behavior in `frontend/app/insights/page.tsx`
 
 **Checkpoint**: All three user stories work independently against their focused fixtures and together in
 one read-consistent snapshot.
@@ -141,10 +141,10 @@ one read-consistent snapshot.
 
 **Purpose**: Prove the complete experience, performance target, accessibility, and read-only guarantee.
 
-- [ ] T034 [P] Add cross-section WCAG 2.2 AA coverage for headings, landmarks, focus order, text equivalents, contrast states, 320 px layout, and reduced motion in `frontend/tests/integration/personal-insights-accessibility.test.tsx`
-- [ ] T035 [P] Add the collection-to-insights, rating/undo refresh, active-session preservation, mobile/desktop, and retained-row invariance journey in `frontend/e2e/personal-insights.spec.ts`
-- [ ] T036 [P] Add a 500-card/10,000-event snapshot benchmark that enforces the 500 ms target and verifies bounded response shapes in `frontend/e2e/personal-insights-performance.spec.ts`
-- [ ] T037 Run every command and manual contract check in `specs/005-personal-study-insights/quickstart.md` and record outcomes, environment, timings, and any approved exceptions in `specs/005-personal-study-insights/validation.md`
+- [X] T034 [P] Add cross-section WCAG 2.2 AA coverage for headings, landmarks, focus order, text equivalents, contrast states, 320 px layout, and reduced motion in `frontend/tests/integration/personal-insights-accessibility.test.tsx`
+- [X] T035 [P] Add the collection-to-insights, rating/undo refresh, active-session preservation, mobile/desktop, and retained-row invariance journey in `frontend/e2e/personal-insights.spec.ts`
+- [X] T036 [P] Add a 500-card/10,000-event snapshot benchmark that enforces the 500 ms target and verifies bounded response shapes in `frontend/e2e/personal-insights-performance.spec.ts`
+- [X] T037 Run every command and manual contract check in `specs/005-personal-study-insights/quickstart.md` and record outcomes, environment, timings, and any approved exceptions in `specs/005-personal-study-insights/validation.md`
 
 ---
 

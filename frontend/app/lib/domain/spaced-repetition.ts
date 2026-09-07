@@ -1,6 +1,37 @@
 import type { Mastery, Rating } from "./types";
+import {
+  createEmptyCard,
+  fsrs,
+  Rating as FsrsRating,
+  State as FsrsState,
+  type Card as FsrsCard,
+  type Grade,
+} from "ts-fsrs";
+
+export const FSRS_ALGORITHM_ID = "fsrs-6-v1" as const;
+
+export type ScheduleState = "new" | "learning" | "review" | "relearning";
+
+export interface FsrsCardState {
+  state: ScheduleState;
+  lastReviewAt: string | null;
+  stability: number;
+  difficulty: number;
+  elapsedDays: number;
+  scheduledDays: number;
+  learningSteps: number;
+  repetitions: number;
+  lapses: number;
+}
 
 export interface CardSchedule {
+  cardId: string;
+  algorithmId: typeof FSRS_ALGORITHM_ID;
+  dueAt: string;
+  state: FsrsCardState;
+}
+
+export interface StoredCardSchedule {
   cardId: string;
   algorithmId: string | null;
   dueAt: string | null;
@@ -15,80 +46,130 @@ export interface ReviewSchedule extends CardSchedule {
 export interface SpacedRepetitionAlgorithm {
   readonly id: string;
   createSchedule(cardId: string, now: Date): CardSchedule;
-  selectCards(schedules: CardSchedule[], now: Date): string[];
-  review(schedule: CardSchedule, rating: Rating, now: Date): ReviewSchedule;
+  selectCards(schedules: StoredCardSchedule[], now: Date): string[];
+  review(schedule: StoredCardSchedule, rating: Rating, now: Date): ReviewSchedule;
 }
 
-interface AdaptiveState {
-  repetitions: number;
-  intervalDays: number;
-  easeFactor: number;
+const scheduler = fsrs({
+  request_retention: 0.9,
+  maximum_interval: 36_500,
+  enable_fuzz: false,
+  enable_short_term: true,
+  learning_steps: ["10m"],
+  relearning_steps: ["10m"],
+});
+
+const stateToFsrs = {
+  new: FsrsState.New,
+  learning: FsrsState.Learning,
+  review: FsrsState.Review,
+  relearning: FsrsState.Relearning,
+} as const;
+
+const stateFromFsrs: Record<FsrsState, ScheduleState> = {
+  [FsrsState.New]: "new",
+  [FsrsState.Learning]: "learning",
+  [FsrsState.Review]: "review",
+  [FsrsState.Relearning]: "relearning",
+};
+
+function isNonnegativeInteger(value: unknown): value is number {
+  return Number.isInteger(value) && Number(value) >= 0;
 }
 
-const DAY_MS = 24 * 60 * 60 * 1_000;
-const INITIAL_STATE: AdaptiveState = { repetitions: 0, intervalDays: 0, easeFactor: 2.5 };
-
-function isAdaptiveState(value: unknown): value is AdaptiveState {
-  if (typeof value !== "object" || value === null) return false;
-  const state = value as Partial<AdaptiveState>;
-  return Number.isInteger(state.repetitions)
-    && typeof state.intervalDays === "number"
-    && typeof state.easeFactor === "number";
+function validatedDate(value: string | null): Date | undefined {
+  if (value === null) return undefined;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) throw new Error("Invalid persisted schedule date.");
+  return date;
 }
 
-function dueTimestamp(schedule: CardSchedule, algorithmId: string): number {
-  if (schedule.algorithmId !== algorithmId || schedule.dueAt === null) return 0;
-  const timestamp = new Date(schedule.dueAt).getTime();
-  return Number.isNaN(timestamp) ? 0 : timestamp;
+function validateState(value: unknown): FsrsCardState {
+  if (typeof value !== "object" || value === null) throw new Error("Invalid persisted schedule state.");
+  const state = value as Partial<FsrsCardState>;
+  if (!(state.state && state.state in stateToFsrs)
+    || !(state.lastReviewAt === null || typeof state.lastReviewAt === "string")
+    || typeof state.stability !== "number" || !Number.isFinite(state.stability) || state.stability < 0
+    || typeof state.difficulty !== "number" || !Number.isFinite(state.difficulty) || state.difficulty < 0 || state.difficulty > 10
+    || !isNonnegativeInteger(state.elapsedDays)
+    || !isNonnegativeInteger(state.scheduledDays)
+    || !isNonnegativeInteger(state.learningSteps)
+    || !isNonnegativeInteger(state.repetitions)
+    || !isNonnegativeInteger(state.lapses)) {
+    throw new Error("Invalid persisted schedule state.");
+  }
+  validatedDate(state.lastReviewAt);
+  return state as FsrsCardState;
 }
 
-export class AdaptiveSpacedRepetition implements SpacedRepetitionAlgorithm {
-  readonly id = "adaptive-sm2-v1";
+function fromFsrsCard(cardId: string, card: FsrsCard): CardSchedule {
+  return {
+    cardId,
+    algorithmId: FSRS_ALGORITHM_ID,
+    dueAt: card.due.toISOString(),
+    state: {
+      state: stateFromFsrs[card.state],
+      lastReviewAt: card.last_review?.toISOString() ?? null,
+      stability: card.stability,
+      difficulty: card.difficulty,
+      elapsedDays: card.elapsed_days,
+      scheduledDays: card.scheduled_days,
+      learningSteps: card.learning_steps,
+      repetitions: card.reps,
+      lapses: card.lapses,
+    },
+  };
+}
+
+function toFsrsCard(schedule: StoredCardSchedule): FsrsCard {
+  if (schedule.algorithmId !== FSRS_ALGORITHM_ID || schedule.dueAt === null) {
+    throw new Error("Invalid persisted schedule version.");
+  }
+  const state = validateState(schedule.state);
+  return {
+    due: validatedDate(schedule.dueAt)!,
+    stability: state.stability,
+    difficulty: state.difficulty,
+    elapsed_days: state.elapsedDays,
+    scheduled_days: state.scheduledDays,
+    learning_steps: state.learningSteps,
+    reps: state.repetitions,
+    lapses: state.lapses,
+    state: stateToFsrs[state.state],
+    ...(state.lastReviewAt === null ? {} : { last_review: validatedDate(state.lastReviewAt) }),
+  };
+}
+
+function schedulerRating(rating: Rating): Grade {
+  if (rating === "hard") return FsrsRating.Again;
+  if (rating === "good") return FsrsRating.Good;
+  return FsrsRating.Easy;
+}
+
+export class FsrsSpacedRepetition implements SpacedRepetitionAlgorithm {
+  readonly id = FSRS_ALGORITHM_ID;
 
   createSchedule(cardId: string, now: Date): CardSchedule {
-    return { cardId, algorithmId: this.id, dueAt: now.toISOString(), state: { ...INITIAL_STATE } };
+    return fromFsrsCard(cardId, createEmptyCard(now));
   }
 
-  selectCards(schedules: CardSchedule[], now: Date): string[] {
-    const currentTime = now.getTime();
+  selectCards(schedules: StoredCardSchedule[], now: Date): string[] {
     return schedules
-      .filter((schedule) => dueTimestamp(schedule, this.id) <= currentTime)
-      .sort((left, right) => {
-        const dueDifference = dueTimestamp(left, this.id) - dueTimestamp(right, this.id);
-        return dueDifference || left.cardId.localeCompare(right.cardId);
-      })
-      .map((schedule) => schedule.cardId);
+      .map((schedule) => ({ schedule, card: toFsrsCard(schedule) }))
+      .filter(({ card }) => card.state !== FsrsState.New && card.due.getTime() <= now.getTime())
+      .sort((left, right) => left.card.due.getTime() - right.card.due.getTime()
+        || left.schedule.cardId.localeCompare(right.schedule.cardId))
+      .map(({ schedule }) => schedule.cardId);
   }
 
-  review(schedule: CardSchedule, rating: Rating, now: Date): ReviewSchedule {
-    const previous = schedule.algorithmId === this.id && isAdaptiveState(schedule.state)
-      ? schedule.state
-      : INITIAL_STATE;
-    let repetitions = previous.repetitions;
-    let intervalDays = previous.intervalDays;
-    let easeFactor = previous.easeFactor;
-
-    if (rating === "hard") {
-      repetitions = 0;
-      intervalDays = 0;
-      easeFactor = Math.max(1.3, easeFactor - 0.2);
-    } else {
-      repetitions += 1;
-      if (repetitions === 1) intervalDays = rating === "easy" ? 4 : 1;
-      else if (repetitions === 2) intervalDays = rating === "easy" ? 10 : 6;
-      else intervalDays = Math.max(1, Math.round(intervalDays * (rating === "easy" ? easeFactor + 0.15 : easeFactor)));
-      if (rating === "easy") easeFactor = Math.min(3, easeFactor + 0.15);
-    }
-
+  review(schedule: StoredCardSchedule, rating: Rating, now: Date): ReviewSchedule {
+    const next = fromFsrsCard(schedule.cardId, scheduler.next(toFsrsCard(schedule), now, schedulerRating(rating)).card);
     return {
-      cardId: schedule.cardId,
-      algorithmId: this.id,
-      dueAt: new Date(now.getTime() + intervalDays * DAY_MS).toISOString(),
-      state: { repetitions, intervalDays, easeFactor },
+      ...next,
       mastery: rating === "easy" ? "mastered" : "learning",
       repeatInSession: rating === "hard",
     };
   }
 }
 
-export const defaultSpacedRepetitionAlgorithm = new AdaptiveSpacedRepetition();
+export const defaultSpacedRepetitionAlgorithm = new FsrsSpacedRepetition();

@@ -101,11 +101,41 @@ export class SqliteStudyRepository implements StudyRepository {
     this.failAt = options.failAt ?? (() => undefined);
     this.database = openStudyDatabase(options);
     this.seedBundledCards();
+    this.reconcileSchedules();
+  }
+
+  private reconcileSchedules(): void {
+    const rows = this.database.connection.prepare(`
+      SELECT card_id, algorithm_id FROM card_progress
+      WHERE algorithm_id IS NULL OR algorithm_id <> ?
+    `).all(this.algorithm.id) as Array<{ card_id: string; algorithm_id: string | null }>;
+    if (rows.length === 0) return;
+    const eventsForCard = this.database.connection.prepare(`
+      SELECT rating, committed_at FROM rating_events
+      WHERE card_id = ? AND reversed_at IS NULL ORDER BY committed_at, sequence
+    `);
+    const update = this.database.connection.prepare(`
+      UPDATE card_progress SET due_at = ?, algorithm_id = ?, algorithm_state = ? WHERE card_id = ?
+    `);
+    this.database.connection.transaction(() => {
+      for (const row of rows) {
+        const events = eventsForCard.all(row.card_id) as Array<{ rating: Rating; committed_at: string }>;
+        const initialTime = events.length > 0 ? new Date(events[0].committed_at) : this.runtime.now();
+        let schedule = this.algorithm.createSchedule(row.card_id, initialTime);
+        for (const event of events) {
+          schedule = this.algorithm.review(schedule, event.rating, new Date(event.committed_at));
+        }
+        update.run(schedule.dueAt, schedule.algorithmId, JSON.stringify(schedule.state), row.card_id);
+      }
+    })();
   }
 
   private seedBundledCards(): void {
-    const count = (this.database.connection.prepare("SELECT COUNT(*) AS count FROM cards").get() as { count: number }).count;
-    if (count > 0) return;
+    const initialized = this.database.connection.prepare(`
+      SELECT 1 FROM app_metadata WHERE key IN ('dataset_version', 'legacy_import_completed') LIMIT 1
+    `).get();
+    const cardCount = (this.database.connection.prepare("SELECT COUNT(*) AS count FROM cards").get() as { count: number }).count;
+    if (initialized || cardCount > 0) return;
     const insertCard = this.database.connection.prepare(`
       INSERT INTO cards (
         id, kind, origin, cefr_level, term, incorrect_phrase, corrected_phrase,
@@ -137,7 +167,10 @@ export class SqliteStudyRepository implements StudyRepository {
         insertProgress.run(card.id, card.mastery, schedule.dueAt, schedule.algorithmId, JSON.stringify(schedule.state), card.updatedAt);
         for (const sourceId of card.sourceIds) insertSource.run(card.id, sourceId);
       }
-      this.database.connection.prepare("INSERT INTO app_metadata (key, value) VALUES ('dataset_version', ?)")
+      this.database.connection.prepare(`
+        INSERT INTO app_metadata (key, value) VALUES ('dataset_version', ?)
+        ON CONFLICT(key) DO UPDATE SET value = excluded.value
+      `)
         .run(FRENCH_DATASET.datasetVersion);
     });
     seed();
@@ -330,6 +363,7 @@ export class SqliteStudyRepository implements StudyRepository {
       createdAt: now,
       updatedAt: now,
     };
+    const schedule = this.algorithm.createSchedule(card.id, this.runtime.now());
     this.database.connection.transaction(() => {
       this.database.connection.prepare(`
         INSERT INTO cards (id, kind, origin, cefr_level, term, incorrect_phrase, corrected_phrase,
@@ -340,7 +374,7 @@ export class SqliteStudyRepository implements StudyRepository {
         INSERT INTO card_progress (card_id, mastery, last_rating, last_rated_at, review_count,
           due_at, algorithm_id, algorithm_state, updated_at)
         VALUES (?, 'learning', NULL, NULL, 0, ?, ?, ?, ?)
-      `).run(card.id, now, this.algorithm.id, JSON.stringify(this.algorithm.createSchedule(card.id, this.runtime.now()).state), now);
+      `).run(card.id, schedule.dueAt, schedule.algorithmId, JSON.stringify(schedule.state), now);
       this.recordCommand(command.commandId, "create-card", payload, card, now);
     })();
     return card;

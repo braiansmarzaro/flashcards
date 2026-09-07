@@ -5,6 +5,7 @@ import { ArrowLeft, Undo2 } from "lucide-react";
 import Link from "next/link";
 import ControlDock from "../components/ControlDock";
 import Flashcard from "../components/Flashcard";
+import NextReviewFeedback from "../components/NextReviewFeedback";
 import ProgressGlow from "../components/ProgressGlow";
 import SessionComplete from "../components/SessionComplete";
 import { getProgress } from "../lib/domain/study-session";
@@ -42,7 +43,28 @@ export default function StudyPage() {
     );
   }
 
-  if (view.status === "complete") return <SessionComplete summary={view.summary} onUndo={undo} canUndo={view.session.undo !== null} />;
+  if (view.status === "caught-up") {
+    return (
+      <main className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-charcoal-900 px-6 text-center">
+        <h1 className="text-xl font-semibold text-white">You are caught up</h1>
+        <p className="text-sm text-white/60">No cards are due for review right now.</p>
+        <NextReviewFeedback nextReviewAt={view.state.nextReviewAt} serverNow={view.state.serverNow} />
+        <Link href="/" className="rounded-xl border border-emerald/30 bg-emerald/10 px-6 py-3 text-sm font-medium text-emerald">
+          Return to collection
+        </Link>
+      </main>
+    );
+  }
+
+  if (view.status === "complete") return (
+    <SessionComplete
+      summary={view.summary}
+      nextReviewAt={view.state.nextReviewAt}
+      serverNow={view.state.serverNow}
+      onUndo={undo}
+      canUndo={view.session.undo !== null}
+    />
+  );
 
   const { session, document } = view;
   const stack = session.queue

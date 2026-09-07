@@ -26,9 +26,9 @@ testable. Setup and Foundational phases contain only shared prerequisites.
 
 **Purpose**: Add the proven scheduler dependency and prepare deterministic feature fixtures.
 
-- [ ] T001 Add pinned `ts-fsrs` 5.4.2 dependency and lockfile entries in `frontend/package.json` and `frontend/package-lock.json`
-- [ ] T002 [P] Extend fixed-clock, time-zone, and deterministic schedule builders in `frontend/tests/fixtures/study-runtime.ts`
-- [ ] T003 [P] Extend temporary SQLite fixtures with due-state, preference, introduction, and corrupt-schedule helpers in `frontend/tests/fixtures/sqlite.ts`
+- [X] T001 Add pinned `ts-fsrs` 5.4.2 dependency and lockfile entries in `frontend/package.json` and `frontend/package-lock.json`
+- [X] T002 [P] Extend fixed-clock, time-zone, and deterministic schedule builders in `frontend/tests/fixtures/study-runtime.ts`
+- [X] T003 [P] Extend temporary SQLite fixtures with due-state, preference, introduction, and corrupt-schedule helpers in `frontend/tests/fixtures/sqlite.ts`
 
 ---
 
@@ -38,13 +38,13 @@ testable. Setup and Foundational phases contain only shared prerequisites.
 
 **CRITICAL**: No user story implementation begins until this phase is complete.
 
-- [ ] T004 Replace provisional adaptive schedule types with validated FSRS card-state, learner-facing schedule, preference, and introduction types in `frontend/app/lib/domain/spaced-repetition.ts` and `frontend/app/lib/persistence/types.ts`
-- [ ] T005 [P] Add strict Zod schemas for FSRS state, due summaries, preference initialization/update, and display-safe schedule responses in `frontend/app/lib/persistence/study-api-schema.ts`
-- [ ] T006 [P] Extend mutation command, repository operation, and service result contracts for preference initialization/update and scheduled state in `frontend/app/lib/server/study-repository.ts`
-- [ ] T007 Add ordered preference and daily-introduction tables, constraints, and indexes in `frontend/app/lib/server/migrations/004-local-spaced-repetition.sql`
-- [ ] T008 Register migration 004 and its immutable checksum lifecycle in `frontend/app/lib/server/database.ts`
-- [ ] T009 Extend typed scheduling and no-cards-due error mapping without exposing internal state in `frontend/app/lib/server/study-errors.ts` and `frontend/app/api/study/http.ts`
-- [ ] T010 Extend browser API request/response parsing and authoritative reconciliation types in `frontend/app/lib/persistence/study-api-client.ts`
+- [X] T004 Replace provisional adaptive schedule types with validated FSRS card-state, learner-facing schedule, preference, and introduction types in `frontend/app/lib/domain/spaced-repetition.ts` and `frontend/app/lib/persistence/types.ts`
+- [X] T005 [P] Add strict Zod schemas for FSRS state, due summaries, preference initialization/update, and display-safe schedule responses in `frontend/app/lib/persistence/study-api-schema.ts`
+- [X] T006 [P] Extend mutation command, repository operation, and service result contracts for preference initialization/update and scheduled state in `frontend/app/lib/server/study-repository.ts`
+- [X] T007 Add ordered preference and daily-introduction tables, constraints, and indexes in `frontend/app/lib/server/migrations/004-local-spaced-repetition.sql`
+- [X] T008 Register migration 004 and its immutable checksum lifecycle in `frontend/app/lib/server/database.ts`
+- [X] T009 Extend typed scheduling and no-cards-due error mapping without exposing internal state in `frontend/app/lib/server/study-errors.ts` and `frontend/app/api/study/http.ts`
+- [X] T010 Extend browser API request/response parsing and authoritative reconciliation types in `frontend/app/lib/persistence/study-api-client.ts`
 
 **Checkpoint**: Shared types, migration, validation, errors, and API boundaries are ready for tests-first story work.
 
@@ -61,22 +61,22 @@ unique Hard requeue, persisted schedules, and caught-up next-review state.
 
 ### Tests for User Story 1
 
-- [ ] T011 [P] [US1] Write failing adapter tests for New/Learning/Review/Relearning transitions, Hard-to-Again mapping, Good/Easy intervals, exact boundaries, invalid state, and deterministic configuration in `frontend/tests/unit/spaced-repetition.test.ts`
-- [ ] T012 [P] [US1] Write failing repository tests for due-only selection, due/card-ID ordering, future exclusion, Hard uniqueness, atomic schedule writes, retries, restart, and next-review projection in `frontend/tests/integration/sqlite-study-repository.test.ts`
-- [ ] T013 [P] [US1] Write failing API contract tests for due summaries, scheduled session creation, rating transitions, `NO_CARDS_DUE`, safe errors, and authoritative responses in `frontend/tests/integration/study-api-routes.test.ts`
-- [ ] T014 [P] [US1] Write failing component tests for due counts, session start, caught-up state, next-review time, and asynchronous failure recovery in `frontend/tests/integration/sqlite-study-flow.test.tsx`
-- [ ] T015 [P] [US1] Write the failing due/future selection, Hard-Good-Easy progression, reload, and caught-up browser journey in `frontend/e2e/spaced-repetition.spec.ts`
+- [X] T011 [P] [US1] Write failing adapter tests for New/Learning/Review/Relearning transitions, Hard-to-Again mapping, Good/Easy intervals, exact boundaries, invalid state, and deterministic configuration in `frontend/tests/unit/spaced-repetition.test.ts`
+- [X] T012 [P] [US1] Write failing repository tests for due-only selection, due/card-ID ordering, future exclusion, Hard uniqueness, atomic schedule writes, retries, restart, and next-review projection in `frontend/tests/integration/sqlite-study-repository.test.ts`
+- [X] T013 [P] [US1] Write failing API contract tests for due summaries, scheduled session creation, rating transitions, `NO_CARDS_DUE`, safe errors, and authoritative responses in `frontend/tests/integration/study-api-routes.test.ts`
+- [X] T014 [P] [US1] Write failing component tests for due counts, session start, caught-up state, next-review time, and asynchronous failure recovery in `frontend/tests/integration/sqlite-study-flow.test.tsx`
+- [X] T015 [P] [US1] Write the failing due/future selection, Hard-Good-Easy progression, reload, and caught-up browser journey in `frontend/e2e/spaced-repetition.spec.ts`
 
 ### Implementation for User Story 1
 
-- [ ] T016 [US1] Implement the pinned `fsrs-6-v1` adapter with 0.90 retention, deterministic no-fuzz configuration, validated conversions, and Hard-to-Again mapping in `frontend/app/lib/domain/spaced-repetition.ts`
-- [ ] T017 [US1] Implement indexed due-review selection, deterministic ordering, state projections, and earliest future review lookup in `frontend/app/lib/server/study-repository-sqlite.ts`
-- [ ] T018 [US1] Integrate FSRS schedule transitions and exact schedule before-values into the existing atomic rating, queue, completion, and command-ledger transaction in `frontend/app/lib/server/study-repository-sqlite.ts`
-- [ ] T019 [US1] Expose due summaries, scheduled session outcomes, and display-safe rating results through application orchestration in `frontend/app/lib/server/study-service.ts`
-- [ ] T020 [US1] Update state, session, and rating Route Handlers for scheduled success and `NO_CARDS_DUE` responses in `frontend/app/api/study/state/route.ts`, `frontend/app/api/study/sessions/route.ts`, and `frontend/app/api/study/sessions/[sessionId]/ratings/route.ts`
-- [ ] T021 [US1] Replace ambiguous due-card client state with due-review, available-New, session-count, and next-review projections in `frontend/app/lib/persistence/study-api-client.ts` and `frontend/app/study/useStudySession.ts`
-- [ ] T022 [US1] Render due workload on the collection and a next-review caught-up state without exposing scheduler internals in `frontend/app/page.tsx` and `frontend/app/study/page.tsx`
-- [ ] T023 [US1] Run the focused adapter, repository, API, component, and Playwright checks and resolve only US1 regressions in `frontend/tests/unit/spaced-repetition.test.ts`, `frontend/tests/integration/sqlite-study-repository.test.ts`, `frontend/tests/integration/study-api-routes.test.ts`, `frontend/tests/integration/sqlite-study-flow.test.tsx`, and `frontend/e2e/spaced-repetition.spec.ts`
+- [X] T016 [US1] Implement the pinned `fsrs-6-v1` adapter with 0.90 retention, deterministic no-fuzz configuration, validated conversions, and Hard-to-Again mapping in `frontend/app/lib/domain/spaced-repetition.ts`
+- [X] T017 [US1] Implement indexed due-review selection, deterministic ordering, state projections, and earliest future review lookup in `frontend/app/lib/server/study-repository-sqlite.ts`
+- [X] T018 [US1] Integrate FSRS schedule transitions and exact schedule before-values into the existing atomic rating, queue, completion, and command-ledger transaction in `frontend/app/lib/server/study-repository-sqlite.ts`
+- [X] T019 [US1] Expose due summaries, scheduled session outcomes, and display-safe rating results through application orchestration in `frontend/app/lib/server/study-service.ts`
+- [X] T020 [US1] Update state, session, and rating Route Handlers for scheduled success and `NO_CARDS_DUE` responses in `frontend/app/api/study/state/route.ts`, `frontend/app/api/study/sessions/route.ts`, and `frontend/app/api/study/sessions/[sessionId]/ratings/route.ts`
+- [X] T021 [US1] Replace ambiguous due-card client state with due-review, available-New, session-count, and next-review projections in `frontend/app/lib/persistence/study-api-client.ts` and `frontend/app/study/useStudySession.ts`
+- [X] T022 [US1] Render due workload on the collection and a next-review caught-up state without exposing scheduler internals in `frontend/app/page.tsx` and `frontend/app/study/page.tsx`
+- [X] T023 [US1] Run the focused adapter, repository, API, component, and Playwright checks and resolve only US1 regressions in `frontend/tests/unit/spaced-repetition.test.ts`, `frontend/tests/integration/sqlite-study-repository.test.ts`, `frontend/tests/integration/study-api-routes.test.ts`, `frontend/tests/integration/sqlite-study-flow.test.tsx`, and `frontend/e2e/spaced-repetition.spec.ts`
 
 **Checkpoint**: Due-based FSRS review works independently with deterministic selection, persisted transitions, and caught-up guidance.
 
@@ -93,23 +93,23 @@ introductions, restart retention, and unchanged active sessions.
 
 ### Tests for User Story 2
 
-- [ ] T024 [P] [US2] Write failing local-day tests for validated IANA zones, midnight boundaries, both daylight-saving transitions, and invalid zones in `frontend/tests/unit/local-study-day.test.ts`
-- [ ] T025 [P] [US2] Write failing repository tests for default limit 10, boundaries 0/100, due-first selection, remaining allowance, one-time introductions, replay, restart, and stable active sessions in `frontend/tests/integration/sqlite-daily-introductions.test.ts`
-- [ ] T026 [P] [US2] Write failing API contract tests for preference initialization/update, idempotency, validation, authoritative state, and active-session stability in `frontend/tests/integration/study-preferences-api.test.ts`
-- [ ] T027 [P] [US2] Write failing component tests for time-zone initialization, accessible limit controls, pending/error states, and due/New workload labels in `frontend/tests/integration/study-preferences.test.tsx`
-- [ ] T028 [P] [US2] Write the failing daily-limit, restart, next-local-day, and due-before-New browser journey in `frontend/e2e/daily-introductions.spec.ts`
+- [X] T024 [P] [US2] Write failing local-day tests for validated IANA zones, midnight boundaries, both daylight-saving transitions, and invalid zones in `frontend/tests/unit/local-study-day.test.ts`
+- [X] T025 [P] [US2] Write failing repository tests for default limit 10, boundaries 0/100, due-first selection, remaining allowance, one-time introductions, replay, restart, and stable active sessions in `frontend/tests/integration/sqlite-daily-introductions.test.ts`
+- [X] T026 [P] [US2] Write failing API contract tests for preference initialization/update, idempotency, validation, authoritative state, and active-session stability in `frontend/tests/integration/study-preferences-api.test.ts`
+- [X] T027 [P] [US2] Write failing component tests for time-zone initialization, accessible limit controls, pending/error states, and due/New workload labels in `frontend/tests/integration/study-preferences.test.tsx`
+- [X] T028 [P] [US2] Write the failing daily-limit, restart, next-local-day, and due-before-New browser journey in `frontend/e2e/daily-introductions.spec.ts`
 
 ### Implementation for User Story 2
 
-- [ ] T029 [P] [US2] Implement IANA validation and deterministic local-date derivation in `frontend/app/lib/server/local-study-day.ts`
-- [ ] T030 [US2] Implement singleton study preferences, remaining daily allowance, deterministic New selection, and one-time introduction persistence in `frontend/app/lib/server/study-repository-sqlite.ts`
-- [ ] T031 [US2] Commit session snapshot, queue, and Daily Introduction rows atomically while preserving exact command replay in `frontend/app/lib/server/study-repository-sqlite.ts`
-- [ ] T032 [US2] Add preference initialization/update orchestration and validated authoritative outcomes in `frontend/app/lib/server/study-service.ts`
-- [ ] T033 [US2] Implement Node-runtime preference initialization and update handlers in `frontend/app/api/study/preferences/initialize/route.ts` and `frontend/app/api/study/preferences/route.ts`
-- [ ] T034 [US2] Add idempotent browser preference initialization/update methods in `frontend/app/lib/persistence/study-api-client.ts`
-- [ ] T035 [P] [US2] Build the accessible daily-new-card numeric setting with 0–100 validation and pending/error feedback in `frontend/app/components/StudyPreferences.tsx`
-- [ ] T036 [US2] Integrate browser time-zone initialization, due/New summaries, and the preference control without mutating active sessions in `frontend/app/page.tsx`
-- [ ] T037 [US2] Run the focused local-day, repository, API, component, and Playwright checks and resolve only US2 regressions in `frontend/tests/unit/local-study-day.test.ts`, `frontend/tests/integration/sqlite-daily-introductions.test.ts`, `frontend/tests/integration/study-preferences-api.test.ts`, `frontend/tests/integration/study-preferences.test.tsx`, and `frontend/e2e/daily-introductions.spec.ts`
+- [X] T029 [P] [US2] Implement IANA validation and deterministic local-date derivation in `frontend/app/lib/server/local-study-day.ts`
+- [X] T030 [US2] Implement singleton study preferences, remaining daily allowance, deterministic New selection, and one-time introduction persistence in `frontend/app/lib/server/study-repository-sqlite.ts`
+- [X] T031 [US2] Commit session snapshot, queue, and Daily Introduction rows atomically while preserving exact command replay in `frontend/app/lib/server/study-repository-sqlite.ts`
+- [X] T032 [US2] Add preference initialization/update orchestration and validated authoritative outcomes in `frontend/app/lib/server/study-service.ts`
+- [X] T033 [US2] Implement Node-runtime preference initialization and update handlers in `frontend/app/api/study/preferences/initialize/route.ts` and `frontend/app/api/study/preferences/route.ts`
+- [X] T034 [US2] Add idempotent browser preference initialization/update methods in `frontend/app/lib/persistence/study-api-client.ts`
+- [X] T035 [P] [US2] Build the accessible daily-new-card numeric setting with 0–100 validation and pending/error feedback in `frontend/app/components/StudyPreferences.tsx`
+- [X] T036 [US2] Integrate browser time-zone initialization, due/New summaries, and the preference control without mutating active sessions in `frontend/app/page.tsx`
+- [X] T037 [US2] Run the focused local-day, repository, API, component, and Playwright checks and resolve only US2 regressions in `frontend/tests/unit/local-study-day.test.ts`, `frontend/tests/integration/sqlite-daily-introductions.test.ts`, `frontend/tests/integration/study-preferences-api.test.ts`, `frontend/tests/integration/study-preferences.test.tsx`, and `frontend/e2e/daily-introductions.spec.ts`
 
 **Checkpoint**: Daily New-card pacing works independently across settings, restarts, local midnight, and daylight-saving changes.
 
@@ -126,22 +126,22 @@ history, deterministic reconstruction, safe recovery, and version identity.
 
 ### Tests for User Story 3
 
-- [ ] T038 [P] [US3] Write failing migration tests for schema checksum, 50 idempotent starts, New initialization, effective-event replay, reversed-event exclusion, version identity, and rollback in `frontend/tests/integration/sqlite-migrations.test.ts`
-- [ ] T039 [P] [US3] Write failing history/recovery tests for unsupported or malformed schedule state, deterministic reconstruction, unchanged events, exact active/completed undo, and injected failures in `frontend/tests/integration/sqlite-review-history.test.ts`
-- [ ] T040 [P] [US3] Write failing undo and recovery API tests for exact prior schedule restoration, deadline behavior, safe `SCHEDULE_UNAVAILABLE`, and authoritative state in `frontend/tests/integration/study-undo-api.test.ts`
-- [ ] T041 [P] [US3] Write failing component tests for understandable relative/calendar next-review feedback, clock correction, undo restoration, and unavailable scheduling state in `frontend/tests/integration/schedule-feedback.test.tsx`
-- [ ] T042 [P] [US3] Write the failing migration, corrupt-state recovery, next-review feedback, completion undo, and restart browser journey in `frontend/e2e/schedule-recovery.spec.ts`
+- [X] T038 [P] [US3] Write failing migration tests for schema checksum, 50 idempotent starts, New initialization, effective-event replay, reversed-event exclusion, version identity, and rollback in `frontend/tests/integration/sqlite-migrations.test.ts`
+- [X] T039 [P] [US3] Write failing history/recovery tests for unsupported or malformed schedule state, deterministic reconstruction, unchanged events, exact active/completed undo, and injected failures in `frontend/tests/integration/sqlite-review-history.test.ts`
+- [X] T040 [P] [US3] Write failing undo and recovery API tests for exact prior schedule restoration, deadline behavior, safe `SCHEDULE_UNAVAILABLE`, and authoritative state in `frontend/tests/integration/study-undo-api.test.ts`
+- [X] T041 [P] [US3] Write failing component tests for understandable relative/calendar next-review feedback, clock correction, undo restoration, and unavailable scheduling state in `frontend/tests/integration/schedule-feedback.test.tsx`
+- [X] T042 [P] [US3] Write the failing migration, corrupt-state recovery, next-review feedback, completion undo, and restart browser journey in `frontend/e2e/schedule-recovery.spec.ts`
 
 ### Implementation for User Story 3
 
-- [ ] T043 [US3] Implement transactional `fsrs-6-v1` reconstruction from ordered non-reversed rating history with New fallback and strict result validation in `frontend/app/lib/server/study-repository-sqlite.ts`
-- [ ] T044 [US3] Make scheduler reconciliation version-aware, idempotent after interruption, and non-mutating on validation failure in `frontend/app/lib/server/study-repository-sqlite.ts`
-- [ ] T045 [US3] Restore exact persisted due time, scheduler ID/state, progress, queue, and completion status during undo in `frontend/app/lib/server/study-repository-sqlite.ts`
-- [ ] T046 [US3] Preserve schedule projections and preference/introductory state through legacy import and backed-up fresh start in `frontend/app/lib/server/study-repository-sqlite.ts` and `frontend/app/lib/server/database-recovery.ts`
-- [ ] T047 [US3] Return safe scheduling recovery outcomes and display-ready next-review values through `frontend/app/lib/server/study-service.ts` and `frontend/app/api/study/sessions/[sessionId]/undo/route.ts`
-- [ ] T048 [P] [US3] Implement accessible relative/calendar next-review formatting with server-time correction in `frontend/app/components/NextReviewFeedback.tsx`
-- [ ] T049 [US3] Integrate post-rating, caught-up, undo-restored, and recovery feedback into `frontend/app/study/useStudySession.ts`, `frontend/app/study/page.tsx`, and `frontend/app/components/SessionComplete.tsx`
-- [ ] T050 [US3] Run the focused migration, history, undo API, feedback, and Playwright checks and resolve only US3 regressions in `frontend/tests/integration/sqlite-migrations.test.ts`, `frontend/tests/integration/sqlite-review-history.test.ts`, `frontend/tests/integration/study-undo-api.test.ts`, `frontend/tests/integration/schedule-feedback.test.tsx`, and `frontend/e2e/schedule-recovery.spec.ts`
+- [X] T043 [US3] Implement transactional `fsrs-6-v1` reconstruction from ordered non-reversed rating history with New fallback and strict result validation in `frontend/app/lib/server/study-repository-sqlite.ts`
+- [X] T044 [US3] Make scheduler reconciliation version-aware, idempotent after interruption, and non-mutating on validation failure in `frontend/app/lib/server/study-repository-sqlite.ts`
+- [X] T045 [US3] Restore exact persisted due time, scheduler ID/state, progress, queue, and completion status during undo in `frontend/app/lib/server/study-repository-sqlite.ts`
+- [X] T046 [US3] Preserve schedule projections and preference/introductory state through legacy import and backed-up fresh start in `frontend/app/lib/server/study-repository-sqlite.ts` and `frontend/app/lib/server/database-recovery.ts`
+- [X] T047 [US3] Return safe scheduling recovery outcomes and display-ready next-review values through `frontend/app/lib/server/study-service.ts` and `frontend/app/api/study/sessions/[sessionId]/undo/route.ts`
+- [X] T048 [P] [US3] Implement accessible relative/calendar next-review formatting with server-time correction in `frontend/app/components/NextReviewFeedback.tsx`
+- [X] T049 [US3] Integrate post-rating, caught-up, undo-restored, and recovery feedback into `frontend/app/study/useStudySession.ts`, `frontend/app/study/page.tsx`, and `frontend/app/components/SessionComplete.tsx`
+- [X] T050 [US3] Run the focused migration, history, undo API, feedback, and Playwright checks and resolve only US3 regressions in `frontend/tests/integration/sqlite-migrations.test.ts`, `frontend/tests/integration/sqlite-review-history.test.ts`, `frontend/tests/integration/study-undo-api.test.ts`, `frontend/tests/integration/schedule-feedback.test.tsx`, and `frontend/e2e/schedule-recovery.spec.ts`
 
 **Checkpoint**: Scheduling is understandable, exactly undoable, versioned, reconstructible, and safely recoverable.
 
@@ -151,12 +151,12 @@ history, deterministic reconstruction, safe recovery, and version identity.
 
 **Purpose**: Prove performance, accessibility, boundary safety, documentation, and complete feature quality.
 
-- [ ] T051 [P] Extend 500-card/10,000-event measurements with indexed due selection, daily allowance, rating, undo, and no-history-replay assertions in `frontend/e2e/sqlite-performance.spec.ts`
-- [ ] T052 [P] Extend keyboard, reduced-motion, 320-pixel, and non-haptic scheduled-session coverage in `frontend/tests/integration/study-accessibility.test.tsx` and `frontend/e2e/study-accessibility.spec.ts`
-- [ ] T053 [P] Extend browser-bundle boundary checks to prevent SQLite and raw scheduler persistence modules from entering client bundles in `frontend/tests/integration/server-boundary.test.ts`
-- [ ] T054 [P] Document FSRS behavior, Hard-to-Again semantics, daily New limits, local time zone, migration, and recovery in `frontend/README.md`
-- [ ] T055 Record all automated and manual quickstart outcomes, performance measurements, and unresolved evidence in `specs/004-local-spaced-repetition/validation.md`
-- [ ] T056 Run lint, strict typecheck, dataset tests, all unit/integration tests, Playwright, production build, integrity checks, and every scenario in `specs/004-local-spaced-repetition/quickstart.md`
+- [X] T051 [P] Extend 500-card/10,000-event measurements with indexed due selection, daily allowance, rating, undo, and no-history-replay assertions in `frontend/e2e/sqlite-performance.spec.ts`
+- [X] T052 [P] Extend keyboard, reduced-motion, 320-pixel, and non-haptic scheduled-session coverage in `frontend/tests/integration/study-accessibility.test.tsx` and `frontend/e2e/study-accessibility.spec.ts`
+- [X] T053 [P] Extend browser-bundle boundary checks to prevent SQLite and raw scheduler persistence modules from entering client bundles in `frontend/tests/integration/server-boundary.test.ts`
+- [X] T054 [P] Document FSRS behavior, Hard-to-Again semantics, daily New limits, local time zone, migration, and recovery in `frontend/README.md`
+- [X] T055 Record all automated and manual quickstart outcomes, performance measurements, and unresolved evidence in `specs/004-local-spaced-repetition/validation.md`
+- [X] T056 Run lint, strict typecheck, dataset tests, all unit/integration tests, Playwright, production build, integrity checks, and every scenario in `specs/004-local-spaced-repetition/quickstart.md`
 
 ---
 

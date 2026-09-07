@@ -10,7 +10,7 @@ describe("validateDataset", () => {
   });
 
   test("includes the DELF B2 preparation deck", () => {
-    expect.assertions(6);
+    expect.assertions(8);
     const b2Cards = FRENCH_DATASET.cards.filter((card) => card.cefrLevel === "B2");
     const wordCards = b2Cards.filter((card) => card.kind === "word-explanation");
     const completionCards = b2Cards.filter((card) => card.kind === "phrase-correction" && card.incorrectPhrase.includes("_____"));
@@ -21,6 +21,10 @@ describe("validateDataset", () => {
     expect(completionCards.length).toBeGreaterThanOrEqual(20);
     expect(completionCards.every((card) => card.kind === "phrase-correction" && !card.correctedPhrase.includes("_____"))).toBe(true);
     expect(wordCards.every((card) => card.explanation.includes("**Exemple :**"))).toBe(true);
+    expect(wordCards.map((card) => card.term)).toEqual(expect.arrayContaining(["problématique", "thèse", "implicite", "reformuler", "objecter", "corroborer"]));
+    const completedPhrases = completionCards.map((card) => card.kind === "phrase-correction" ? card.correctedPhrase : "");
+    expect(["Il ressort de ces deux documents", "Dans un second temps", "Pourriez-vous préciser", "Je vous prie d'agréer"]
+      .every((requiredPhrase) => completedPhrases.some((phrase) => phrase.toLocaleLowerCase("fr").includes(requiredPhrase.toLocaleLowerCase("fr"))))).toBe(true);
   });
 
   test.each([

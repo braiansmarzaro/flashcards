@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import Home from "@/app/page";
 import StudyPage from "@/app/study/page";
 import { useStudySession } from "@/app/study/useStudySession";
-import { loadStudyState, rateRemoteCard, startRemoteSession } from "@/app/lib/persistence/study-api-client";
+import { initializeStudyPreferences, loadStudyState, rateRemoteCard, startRemoteSession } from "@/app/lib/persistence/study-api-client";
 import { makeCard, makeSession, makeStudyState } from "../fixtures/study";
 
 vi.mock("@/app/lib/persistence/study-api-client", () => ({
@@ -13,8 +13,11 @@ vi.mock("@/app/lib/persistence/study-api-client", () => ({
   undoRemoteRating: vi.fn(),
   createStudyCard: vi.fn(),
   freshStartStudy: vi.fn(),
+  initializeStudyPreferences: vi.fn(),
+  updateStudyPreferences: vi.fn(),
 }));
 
+const mockedInitializeStudyPreferences = vi.mocked(initializeStudyPreferences);
 const mockedLoadStudyState = vi.mocked(loadStudyState);
 const mockedRateRemoteCard = vi.mocked(rateRemoteCard);
 const mockedStartRemoteSession = vi.mocked(startRemoteSession);
@@ -23,6 +26,8 @@ describe("SQLite collection flow", () => {
   beforeEach(() => {
     mockedLoadStudyState.mockReset();
     mockedLoadStudyState.mockResolvedValue(makeStudyState());
+    mockedInitializeStudyPreferences.mockReset();
+    mockedInitializeStudyPreferences.mockImplementation(async () => mockedLoadStudyState());
   });
 
   test("loads collection state asynchronously", async () => {
@@ -34,13 +39,15 @@ describe("SQLite collection flow", () => {
 
   test("shows due reviews separately from available New cards", async () => {
     expect.assertions(2);
-    mockedLoadStudyState.mockResolvedValueOnce(makeStudyState({
+    const state = makeStudyState({
       cards: [makeCard()],
       dueReviewCount: 3,
       availableNewCount: 2,
       sessionCardCount: 5,
       dueCardCount: 5,
-    }));
+    });
+    mockedLoadStudyState.mockResolvedValueOnce(state);
+    mockedInitializeStudyPreferences.mockResolvedValueOnce(state);
 
     render(<Home />);
 

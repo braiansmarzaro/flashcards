@@ -4,11 +4,9 @@ interface CardInput { front: string; back: string }
 
 export type CreateCardResult =
   | { status: "created"; card: Card }
-  | { status: "invalid"; fields: Array<"front" | "back"> }
-  | { status: "full" };
+  | { status: "invalid"; fields: Array<"front" | "back"> };
 
-export function createCard(cards: Card[], input: CardInput, factories: DomainFactories): CreateCardResult {
-  if (cards.length >= 500) return { status: "full" };
+export function createCard(input: CardInput, factories: DomainFactories): CreateCardResult {
   const front = input.front.trim();
   const back = input.back.trim();
   const fields: Array<"front" | "back"> = [];

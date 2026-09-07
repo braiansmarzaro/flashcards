@@ -52,3 +52,13 @@ export function correction(
     reviewed: true,
   };
 }
+
+export function completion(
+  level: CefrLevel,
+  index: number,
+  incompletePhrase: string,
+  completedPhrase: string,
+  explanation: string,
+): PhraseCorrectionCard {
+  return correction(level, index, incompletePhrase, completedPhrase, explanation);
+}

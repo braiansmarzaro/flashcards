@@ -5,14 +5,17 @@ import type { SessionSummary } from "../lib/domain/types";
 import { Trophy, Flame, Brain, ArrowLeft, Zap } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
+import NextReviewFeedback from "./NextReviewFeedback";
 
 interface SessionCompleteProps {
   summary: SessionSummary;
+  nextReviewAt: string | null;
+  serverNow: string;
   onUndo?: () => void;
   canUndo?: boolean;
 }
 
-export default function SessionComplete({ summary, onUndo, canUndo = false }: SessionCompleteProps) {
+export default function SessionComplete({ summary, nextReviewAt, serverNow, onUndo, canUndo = false }: SessionCompleteProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const reduceMotion = useReducedMotion();
 
@@ -74,6 +77,8 @@ export default function SessionComplete({ summary, onUndo, canUndo = false }: Se
           </motion.div>
         ))}
       </div>
+
+      <NextReviewFeedback nextReviewAt={nextReviewAt} serverNow={serverNow} />
 
       <motion.div
         initial={reduceMotion ? { opacity: 0 } : { y: 20, opacity: 0 }}

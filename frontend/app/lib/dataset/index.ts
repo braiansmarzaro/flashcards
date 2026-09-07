@@ -8,7 +8,7 @@ import { LICENSE_NOTICE, MODIFICATION_NOTICE, sources } from "./sources";
 import { assertValidDataset } from "./validate-dataset";
 
 export const FRENCH_DATASET = assertValidDataset({
-  datasetVersion: "2026.09.1",
+  datasetVersion: "2026.09.2",
   cards: [...a1Cards, ...a2Cards, ...b1Cards, ...b2Cards, ...c1Cards, ...c2Cards],
   sources,
   licenseNotice: LICENSE_NOTICE,

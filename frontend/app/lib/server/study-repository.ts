@@ -1,12 +1,15 @@
 import type { Card, PersistedStudyDocument } from "../domain/types";
+import type { PersonalInsightFacts } from "../domain/personal-insights";
 import type {
   CreateCardCommand,
   FreshStartCommand,
+  InitializePreferencesCommand,
   LegacyImportCommand,
   RateCardCommand,
   StartSessionCommand,
   StudySessionState,
   StudyState,
+  UpdatePreferencesCommand,
   UndoRatingCommand,
   PersistedRatingEvent,
 } from "../persistence/types";
@@ -33,8 +36,11 @@ export interface LegacyImportResult {
 
 export interface StudyRepository {
   loadState(): StudyState;
+  loadPersonalInsightFacts(): PersonalInsightFacts;
   createCard(command: CreateCardCommand): Card;
   startSession(command: StartSessionCommand): StudyState;
+  initializePreferences(command: InitializePreferencesCommand): StudyState;
+  updatePreferences(command: UpdatePreferencesCommand): StudyState;
   rateCard(command: RateCardCommand): RatingMutationResult;
   undoRating(command: UndoRatingCommand): UndoMutationResult;
   loadRatingHistory(cardId: string): PersistedRatingEvent[];

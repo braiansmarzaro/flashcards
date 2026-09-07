@@ -83,10 +83,11 @@ export default function Flashcard({ card, side, onFlip, onRate, isTop, stackInde
   const stackScale = 1 - stackIndex * 0.05;
   const stackY = stackIndex * 8;
   const isCorrection = card.kind === "phrase-correction";
-  const frontLabel = isCorrection ? "Phrase à corriger" : "Mot français";
-  const backLabel = isCorrection ? "Correction et explication" : "Explication en français";
-  const revealLabel = isCorrection ? "Reveal French correction" : "Reveal French explanation";
-  const concealLabel = isCorrection ? "Show incorrect French phrase" : "Show French word";
+  const isCompletion = isCorrection && card.incorrectPhrase.includes("_____");
+  const frontLabel = isCompletion ? "Phrase à compléter" : isCorrection ? "Phrase à corriger" : "Mot français";
+  const backLabel = isCompletion ? "Réponse et explication" : isCorrection ? "Correction et explication" : "Explication en français";
+  const revealLabel = isCompletion ? "Reveal completed French phrase" : isCorrection ? "Reveal French correction" : "Reveal French explanation";
+  const concealLabel = isCompletion ? "Show incomplete French phrase" : isCorrection ? "Show incorrect French phrase" : "Show French word";
 
   return (
     <motion.div

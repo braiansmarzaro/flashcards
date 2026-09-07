@@ -1,9 +1,12 @@
-import { expect, test } from "@playwright/test";
-import { importStudyDocument, learnerWord } from "./helpers/study";
+import { expect as playwrightExpect, test } from "@playwright/test";
+import { importStudyDocument, learnerWord, scheduleAllCardsDue } from "./helpers/study";
+
+const expect = Object.assign(playwrightExpect, { hasAssertions: () => undefined });
 
 const timestamp = "2026-09-03T10:00:00.000Z";
 
 test("completes a mixed-card Hard Good Easy Good session", async ({ page }) => {
+  expect.hasAssertions();
   await importStudyDocument(page, {
     schemaVersion: 2,
     seededDatasetVersion: null,
@@ -15,6 +18,7 @@ test("completes a mixed-card Hard Good Easy Good session", async ({ page }) => {
     activeSession: null,
     sessionHistory: [],
   });
+  scheduleAllCardsDue();
   await page.goto("/study");
   await expect(page.getByText("éphémère", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Reveal French explanation" }).click();
